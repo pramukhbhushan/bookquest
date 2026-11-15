@@ -129,14 +129,46 @@ Test cases:
 
 ---
 
-## Sprint 2: RPG foundation (2 weeks) ⬜
-*(plan.md §9.2, weeks 1–2)*
-1. **Phaser + Vite + TS skeleton:** pixel scaling (`pixelArt`, `Scale.FIT`), scenes (Boot, Hub, Zone, Dialogue, Chest).
-2. **Hub map in Tiled + tap-to-move:** easystar pathfinding plus keyboard controls.
-3. **5 single-screen zones:** zone boundaries as Tiled object layers, with tags in `content/zones.json`.
-4. **Data-driven NPC + dialogue system:** picture choices (reuse the 8 quiz questions as NPC dialogues) and audio playback with the iOS unlock.
-5. **Page the owl + Story Compass UI.**
-6. **Event logger:** the plan.md §3.4 schema, IndexedDB save, and batching.
+## Sprint 2: RPG foundation ✅
+*(plan.md §9.2, weeks 1–2). Code: `apps/game/`. Run with `npm run game:dev`.*
+
+**Decisions made this sprint**
+- **Maps are built in code, not Tiled (for now).** Zones are rectangles in `apps/game/src/content/world.ts`, and `world/buildMap.ts` turns them into tiles. All art is drawn in code like the prototype, so there are no image files. Switch to Tiled later if designers want to paint maps by hand.
+- **One connected world instead of separate screens:** a hub with the Great Library in the middle and 5 zones around it, each a similar walk from the start. This fits the "one continuous adventure" feedback, and a test checks the distances.
+- **UI is HTML over the game canvas** (dialogue, picture cards, HUD), so tap targets are big and screen readers work. It uses the prototype's styles.
+- **Fonts are bundled with the game** (`@fontsource`), so kids' browsers no longer contact Google Fonts. This fixes that COPPA item for the game.
+- **Voice:** recorded lines if they exist (`systems/audio.ts → RECORDED`, empty for now), otherwise the device's built-in voice, **on-device voices only**. Recording real voice lines is still open.
+
+### S2-1 Phaser + Vite + TS skeleton ✅
+1. `apps/game` workspace: Phaser 3.90, Vite 6, TypeScript strict; `npm run typecheck`, `npm run game:build`.
+2. Pixel-perfect scaling: `pixelArt`, `Scale.RESIZE`, integer camera zoom (2× on phones, up to 5× on big screens).
+3. Scenes: `BootScene` (turns drawings into textures) → `WorldScene` (map, movement, NPCs, items). Story logic lives in `game.ts`.
+
+### S2-2 Map + tap-to-move ✅
+1. Hub + library + 5 zones + forest trails, built from `content/world.ts`.
+2. Tap to walk (easystar.js pathfinding), arrow keys or WASD to step, Space/Enter to talk.
+3. Tapping near an NPC walks next to them and starts talking. NPCs have a generous 3×3-tile tap area.
+4. Walking resumes on its own after a pop-up (zone welcome, item found).
+
+### S2-3 Five zones ✅
+Dragon Mountain, Space Dock, Mystery Swamp, Sports Arena, and Funny Town. Each has its own ground, border, and decorations, plus genre tags, a welcome line from Page, an NPC, a Story Star, and a bonus treasure item.
+
+### S2-4 NPC + dialogue system ✅
+1. NPCs are data in `content/world.ts`: greeting, question, 4 picture options (the prototype's quiz art and answers), thank-you line, and a line for talking to them again.
+2. Lines are shown one at a time, spoken aloud, with a 🔊 replay button and a big ▶ button.
+3. The iOS audio unlock happens on the first tap (the Play button).
+
+### S2-5 Page the owl + Story Compass ✅
+1. Page follows you around, introduces the quest, explains *why* the choices matter ("every choice helps my Story Compass learn what stories YOU love"), welcomes you to each zone, and reacts when the compass changes.
+2. The compass in the HUD points to your top genre. Tap it and Page explains your top 3.
+3. The intro covers character pick, grade ("which grade are you in?"), and the 5-star quest.
+
+### S2-6 Event logger + save ✅
+1. Events use the plan.md §3.4 schema (`packages/recs/src/signals.ts`): zone enter/exit with **active time** (idle > 30 s isn't counted), NPC talk/listen, dialogue choice (with the options shown), item pickup, character pick, quest accept.
+2. `eventsToProfile()` applies the plan.md §3.5 weights, dwell cap, first-3-visits rule, session decay, and exposure normalization. Its output is valid input for `POST /recommend`.
+3. The save lives in IndexedDB (falling back to localStorage, then memory). It never leaves the device in guest mode.
+
+**Tests:** 52 pass, including 5 for signals and 5 for the map (deterministic, everything reachable, items in the right zones, fair distances, NPC options match quiz weights). Played end to end in a browser at desktop and phone size: intro → 5 NPCs → 10 items → library door, with zero errors. The build is about 360 KB gzipped.
 
 ## Sprint 3: Learning from play + chest ending (2 weeks) ⬜
 1. **Events → interest profile:** the plan.md §3.5 weights, with dwell caps, idle detection, and exposure normalization.

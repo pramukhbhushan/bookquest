@@ -6,6 +6,7 @@ A pixel-art reading adventure that helps K–5 kids find books they'll love.
 - **Later:** the quiz becomes an explorable RPG. See [plan.md](plan.md) for the architecture and [sprint.md](sprint.md) for the task breakdown. [book-recommendations.md](book-recommendations.md) is the spec for this feature.
 
 ```
+apps/game/                    the pixel-art RPG (Phaser + Vite + TypeScript)
 prototype/index.html          the v0 quiz (single file), now calling the API with a built-in fallback
 packages/recs/                recommendation engine: pure TypeScript, no dependencies, unit-tested
 supabase/functions/api/       Edge Function: /recommend /authors /books/search /catalog /cover /health
@@ -17,6 +18,17 @@ scripts/                      catalog import / enrich / push, local dev server
 docs/scoring.md               how scoring works and how to tune it
 docs/open-questions.md        assumptions and decisions for the team
 ```
+
+## The game (Sprint 2+)
+
+```bash
+npm install          # once (Phaser, Vite, TypeScript, fonts)
+npm run game:dev     # → http://localhost:5174
+npm run typecheck    # TypeScript check for the game
+npm run game:build   # production build in apps/game/dist (static files, host anywhere)
+```
+
+Walk around the Story Lands (tap to walk, or use the arrow keys), talk to the characters, and collect the 5 Story Stars. Page the owl's **Story Compass** learns what kinds of stories you like from where you go and what you choose. All game content (zones, characters, questions, items) is in `apps/game/src/content/world.ts`.
 
 ## Requirements
 

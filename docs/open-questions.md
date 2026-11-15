@@ -16,7 +16,7 @@ Things I assumed or left undecided while building Sprint 1. Each has a recommend
 - [ ] **Two books have no cover** (*Magic Tree House: Pirates Past Noon*, *Zoey and Sassafras*). They show the pixel-art cover instead. A Google Books key would likely fill both.
 
 ## COPPA / privacy
-- [ ] **Google Fonts.** The prototype loads Lexend and Pixelify Sans from fonts.googleapis.com, which sends a kid's IP to Google. *Recommendation:* self-host the two font files (both are open license).
+- [ ] **Google Fonts.** ✅ Fixed in the game (fonts are bundled). The old prototype still loads Lexend and Pixelify Sans from fonts.googleapis.com, which sends a kid's IP to Google. *Recommendation:* self-host the two font files (both are open license).
 - [ ] **Rate limiting** keeps IPs in memory for up to a minute per function instance, and never logs or stores them. This counts as "internal operations." Mention it in the privacy policy.
 - [ ] **Covers** are proxied through our `api/cover` route, so kids' browsers never call Open Library or Google directly.
 - [ ] **Team contact email** for the Open Library `User-Agent` (`OPEN_LIBRARY_CONTACT`). Use a team address, not a personal one.
@@ -27,3 +27,10 @@ Things I assumed or left undecided while building Sprint 1. Each has a recommend
 - [ ] **Edge Function bundling:** the function imports the engine from `packages/recs` and the catalog from `data/` (outside `supabase/functions`). If `supabase functions deploy` won't bundle those paths, add a step that copies them into `supabase/functions/_shared/` before deploying.
 - [ ] **Supabase free tier pauses after ~1 week idle.** Add a daily keep-alive ping (GitHub Actions) before any pilot.
 - [ ] **Front-end ratings and favorite-author grid (S1-9 steps 5–6)** need a small UI design: where the "Read one of these?" screen lives in the quiz flow.
+
+## Game (Sprint 2)
+- [ ] **Record Page's and the NPCs' voice lines.** Right now the game uses the device's built-in voice (on-device only), which sounds robotic and is missing on some Chromebooks. *Recommendation:* record the ~40 lines as short MP3s and list them in `systems/audio.ts → RECORDED`.
+- [ ] **Phone zoom:** on phones the camera is 2× (about 12 tiles across), so characters look small. Test with real kids on a real phone. Bigger zoom shows less of the map.
+- [ ] **Should Page react out loud every time the compass changes?** It's helpful early on, but may get chatty. Watch it in playtests.
+- [ ] **Grade question wording:** the intro asks "Which grade are you in?" using the prototype's 3 grade pictures. Is that clear for K–1 kids, or should a grown-up set it?
+

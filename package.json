@@ -3,19 +3,23 @@
   "private": true,
   "type": "module",
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "apps/*"
   ],
   "engines": {
     "node": ">=23.6"
   },
   "scripts": {
-    "test": "node --test \"packages/**/test/*.test.ts\" \"supabase/functions/**/*.test.ts\"",
+    "test": "node --test \"packages/**/test/*.test.ts\" \"supabase/functions/**/*.test.ts\" \"apps/game/test/*.test.ts\"",
     "catalog:import-prototype": "node scripts/import-prototype-catalog.ts",
     "catalog:enrich": "node --env-file-if-exists=.env scripts/enrich-catalog.ts",
     "catalog:build": "node scripts/enrich-catalog.ts --offline",
     "catalog:push": "node --env-file-if-exists=.env scripts/push-catalog.ts",
     "functions:serve": "npx supabase functions serve api --env-file .env",
     "functions:deploy": "npx supabase functions deploy api",
-    "dev": "node --env-file-if-exists=.env scripts/dev-server.ts"
+    "dev": "node --env-file-if-exists=.env scripts/dev-server.ts",
+    "game:dev": "npm run dev -w @bookquest/game",
+    "game:build": "npm run build -w @bookquest/game",
+    "typecheck": "npm run typecheck -w @bookquest/game"
   }
 }

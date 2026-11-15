@@ -3,3 +3,4 @@ export * from "./answers.ts";
 export * from "./engine.ts";
 export * from "./validate.ts";
 export type * from "./types.ts";
+export * from "./signals.ts";
