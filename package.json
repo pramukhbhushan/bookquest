@@ -1,0 +1,21 @@
+{
+  "name": "bookquest",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=23.6"
+  },
+  "scripts": {
+    "test": "node --test \"packages/**/test/*.test.ts\" \"supabase/functions/**/*.test.ts\"",
+    "catalog:import-prototype": "node scripts/import-prototype-catalog.ts",
+    "catalog:enrich": "node --env-file-if-exists=.env scripts/enrich-catalog.ts",
+    "catalog:build": "node scripts/enrich-catalog.ts --offline",
+    "catalog:push": "node --env-file-if-exists=.env scripts/push-catalog.ts",
+    "functions:serve": "npx supabase functions serve api --env-file .env",
+    "functions:deploy": "npx supabase functions deploy api",
+    "dev": "node --env-file-if-exists=.env scripts/dev-server.ts"
+  }
+}

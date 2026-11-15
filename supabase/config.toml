@@ -1,0 +1,7 @@
+# Minimal Supabase CLI config. `npx supabase init` may add more defaults; keep this section.
+project_id = "bookquest"
+
+[functions.api]
+# The game calls this function without a user login (guest play), so JWT checks are off.
+# Safety comes from strict input validation, CORS, rate limiting, and storing nothing about kids.
+verify_jwt = false

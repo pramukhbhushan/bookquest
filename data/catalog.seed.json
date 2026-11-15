@@ -1,0 +1,1377 @@
+[
+  {
+    "id": "don-t-let-the-pigeon-drive-the-bus",
+    "title": "Don't Let the Pigeon Drive the Bus!",
+    "author": "Mo Willems",
+    "authors": [
+      "Mo Willems"
+    ],
+    "gradeBands": [
+      "K-1"
+    ],
+    "genre": "funny",
+    "tags": [
+      "animals"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "we-are-in-a-book",
+    "title": "We Are in a Book!",
+    "author": "Mo Willems",
+    "authors": [
+      "Mo Willems"
+    ],
+    "gradeBands": [
+      "K-1",
+      "2-3"
+    ],
+    "genre": "funny",
+    "tags": [
+      "animals",
+      "heart"
+    ],
+    "famousFor": true,
+    "review": "approved"
+  },
+  {
+    "id": "frog-and-toad-are-friends",
+    "title": "Frog and Toad Are Friends",
+    "author": "Arnold Lobel",
+    "authors": [
+      "Arnold Lobel"
+    ],
+    "gradeBands": [
+      "K-1",
+      "2-3"
+    ],
+    "genre": "heart",
+    "tags": [
+      "animals",
+      "nature"
+    ],
+    "readAlikeAuthors": [
+      "Mo Willems"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "narwhal-unicorn-of-the-sea",
+    "title": "Narwhal: Unicorn of the Sea!",
+    "author": "Ben Clanton",
+    "authors": [
+      "Ben Clanton"
+    ],
+    "gradeBands": [
+      "K-1",
+      "2-3"
+    ],
+    "genre": "funny",
+    "tags": [
+      "ocean",
+      "animals"
+    ],
+    "readAlikeAuthors": [
+      "Mo Willems"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "hi-fly-guy",
+    "title": "Hi! Fly Guy",
+    "author": "Tedd Arnold",
+    "authors": [
+      "Tedd Arnold"
+    ],
+    "gradeBands": [
+      "K-1"
+    ],
+    "genre": "funny",
+    "tags": [
+      "animals"
+    ],
+    "readAlikeAuthors": [
+      "Mo Willems"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "interrupting-chicken",
+    "title": "Interrupting Chicken",
+    "author": "David Ezra Stein",
+    "authors": [
+      "David Ezra Stein"
+    ],
+    "gradeBands": [
+      "K-1"
+    ],
+    "genre": "funny",
+    "tags": [
+      "animals",
+      "heart"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "cloudy-with-a-chance-of-meatballs",
+    "title": "Cloudy with a Chance of Meatballs",
+    "author": "Judi Barrett",
+    "authors": [
+      "Judi Barrett"
+    ],
+    "gradeBands": [
+      "K-1",
+      "2-3"
+    ],
+    "genre": "funny",
+    "tags": [
+      "food",
+      "fantasy"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "the-paper-bag-princess",
+    "title": "The Paper Bag Princess",
+    "author": "Robert Munsch",
+    "authors": [
+      "Robert Munsch"
+    ],
+    "gradeBands": [
+      "K-1",
+      "2-3"
+    ],
+    "genre": "fantasy",
+    "tags": [
+      "royal",
+      "dragons",
+      "funny"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "dragons-love-tacos",
+    "title": "Dragons Love Tacos",
+    "author": "Adam Rubin",
+    "authors": [
+      "Adam Rubin"
+    ],
+    "gradeBands": [
+      "K-1",
+      "2-3"
+    ],
+    "genre": "funny",
+    "tags": [
+      "dragons",
+      "food"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "creepy-carrots",
+    "title": "Creepy Carrots!",
+    "author": "Aaron Reynolds",
+    "authors": [
+      "Aaron Reynolds"
+    ],
+    "gradeBands": [
+      "K-1",
+      "2-3"
+    ],
+    "genre": "spooky",
+    "tags": [
+      "food",
+      "funny",
+      "nature"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "ada-twist-scientist",
+    "title": "Ada Twist, Scientist",
+    "author": "Andrea Beaty",
+    "authors": [
+      "Andrea Beaty"
+    ],
+    "gradeBands": [
+      "K-1",
+      "2-3"
+    ],
+    "genre": "scifi",
+    "tags": [
+      "real",
+      "school"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "mae-among-the-stars",
+    "title": "Mae Among the Stars",
+    "author": "Roda Ahmed",
+    "authors": [
+      "Roda Ahmed"
+    ],
+    "gradeBands": [
+      "K-1",
+      "2-3"
+    ],
+    "genre": "scifi",
+    "tags": [
+      "heart",
+      "real"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "nate-the-great",
+    "title": "Nate the Great",
+    "author": "Marjorie Weinman Sharmat",
+    "authors": [
+      "Marjorie Weinman Sharmat"
+    ],
+    "gradeBands": [
+      "K-1",
+      "2-3"
+    ],
+    "genre": "mystery",
+    "tags": [
+      "food"
+    ],
+    "readAlikeAuthors": [
+      "Mary Pope Osborne"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "kick-it-mo",
+    "title": "Kick It, Mo!",
+    "author": "David A. Adler",
+    "authors": [
+      "David A. Adler"
+    ],
+    "gradeBands": [
+      "K-1"
+    ],
+    "genre": "sports",
+    "tags": [
+      "real"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "mercy-watson-to-the-rescue",
+    "title": "Mercy Watson to the Rescue",
+    "author": "Kate DiCamillo",
+    "authors": [
+      "Kate DiCamillo"
+    ],
+    "gradeBands": [
+      "K-1",
+      "2-3"
+    ],
+    "genre": "funny",
+    "tags": [
+      "animals",
+      "food"
+    ],
+    "readAlikeAuthors": [
+      "Mo Willems"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "owl-diaries-eva-s-treetop-festival",
+    "title": "Owl Diaries: Eva's Treetop Festival",
+    "author": "Rebecca Elliott",
+    "authors": [
+      "Rebecca Elliott"
+    ],
+    "gradeBands": [
+      "K-1",
+      "2-3"
+    ],
+    "genre": "heart",
+    "tags": [
+      "animals",
+      "nature",
+      "school"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "owl-moon",
+    "title": "Owl Moon",
+    "author": "Jane Yolen",
+    "authors": [
+      "Jane Yolen"
+    ],
+    "gradeBands": [
+      "K-1",
+      "2-3"
+    ],
+    "genre": "heart",
+    "tags": [
+      "nature",
+      "animals"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "last-stop-on-market-street",
+    "title": "Last Stop on Market Street",
+    "author": "Matt de la Peña",
+    "authors": [
+      "Matt de la Peña"
+    ],
+    "gradeBands": [
+      "K-1",
+      "2-3"
+    ],
+    "genre": "real",
+    "tags": [
+      "city",
+      "heart"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "the-princess-in-black",
+    "title": "The Princess in Black",
+    "author": "Shannon Hale & Dean Hale",
+    "authors": [
+      "Shannon Hale",
+      "Dean Hale"
+    ],
+    "gradeBands": [
+      "K-1",
+      "2-3"
+    ],
+    "genre": "fantasy",
+    "tags": [
+      "royal",
+      "hero",
+      "funny"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "dragon-masters-rise-of-the-earth-dragon",
+    "title": "Dragon Masters: Rise of the Earth Dragon",
+    "author": "Tracey West",
+    "authors": [
+      "Tracey West"
+    ],
+    "gradeBands": [
+      "2-3"
+    ],
+    "genre": "fantasy",
+    "tags": [
+      "dragons",
+      "adventure",
+      "mountains"
+    ],
+    "readAlikeAuthors": [
+      "Mary Pope Osborne"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "magic-tree-house-dinosaurs-before-dark",
+    "title": "Magic Tree House: Dinosaurs Before Dark",
+    "author": "Mary Pope Osborne",
+    "authors": [
+      "Mary Pope Osborne"
+    ],
+    "gradeBands": [
+      "2-3"
+    ],
+    "genre": "adventure",
+    "tags": [
+      "nature"
+    ],
+    "famousFor": true,
+    "review": "approved"
+  },
+  {
+    "id": "magic-tree-house-pirates-past-noon",
+    "title": "Magic Tree House: Pirates Past Noon",
+    "author": "Mary Pope Osborne",
+    "authors": [
+      "Mary Pope Osborne"
+    ],
+    "gradeBands": [
+      "2-3"
+    ],
+    "genre": "adventure",
+    "tags": [
+      "ocean"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "a-to-z-mysteries-the-absent-author",
+    "title": "A to Z Mysteries: The Absent Author",
+    "author": "Ron Roy",
+    "authors": [
+      "Ron Roy"
+    ],
+    "gradeBands": [
+      "2-3"
+    ],
+    "genre": "mystery",
+    "tags": [],
+    "readAlikeAuthors": [
+      "Mary Pope Osborne"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "mia-mayhem-is-a-superhero",
+    "title": "Mia Mayhem Is a Superhero!",
+    "author": "Kara West",
+    "authors": [
+      "Kara West"
+    ],
+    "gradeBands": [
+      "2-3"
+    ],
+    "genre": "funny",
+    "tags": [
+      "hero",
+      "school"
+    ],
+    "readAlikeAuthors": [
+      "Dav Pilkey"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "dog-man",
+    "title": "Dog Man",
+    "author": "Dav Pilkey",
+    "authors": [
+      "Dav Pilkey"
+    ],
+    "gradeBands": [
+      "2-3",
+      "4-5"
+    ],
+    "genre": "funny",
+    "tags": [
+      "hero",
+      "animals"
+    ],
+    "famousFor": true,
+    "review": "approved"
+  },
+  {
+    "id": "cat-kid-comic-club",
+    "title": "Cat Kid Comic Club",
+    "author": "Dav Pilkey",
+    "authors": [
+      "Dav Pilkey"
+    ],
+    "gradeBands": [
+      "2-3",
+      "4-5"
+    ],
+    "genre": "funny",
+    "tags": [
+      "animals"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "the-adventures-of-captain-underpants",
+    "title": "The Adventures of Captain Underpants",
+    "author": "Dav Pilkey",
+    "authors": [
+      "Dav Pilkey"
+    ],
+    "gradeBands": [
+      "2-3",
+      "4-5"
+    ],
+    "genre": "funny",
+    "tags": [
+      "hero",
+      "school"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "the-bad-guys",
+    "title": "The Bad Guys",
+    "author": "Aaron Blabey",
+    "authors": [
+      "Aaron Blabey"
+    ],
+    "gradeBands": [
+      "2-3",
+      "4-5"
+    ],
+    "genre": "funny",
+    "tags": [
+      "animals",
+      "hero"
+    ],
+    "readAlikeAuthors": [
+      "Dav Pilkey"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "lunch-lady-and-the-cyborg-substitute",
+    "title": "Lunch Lady and the Cyborg Substitute",
+    "author": "Jarrett J. Krosoczka",
+    "authors": [
+      "Jarrett J. Krosoczka"
+    ],
+    "gradeBands": [
+      "2-3",
+      "4-5"
+    ],
+    "genre": "funny",
+    "tags": [
+      "hero",
+      "food",
+      "school"
+    ],
+    "readAlikeAuthors": [
+      "Dav Pilkey"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "hilo-the-boy-who-crashed-to-earth",
+    "title": "Hilo: The Boy Who Crashed to Earth",
+    "author": "Judd Winick",
+    "authors": [
+      "Judd Winick"
+    ],
+    "gradeBands": [
+      "2-3",
+      "4-5"
+    ],
+    "genre": "scifi",
+    "tags": [
+      "hero",
+      "funny"
+    ],
+    "readAlikeAuthors": [
+      "Dav Pilkey"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "the-last-kids-on-earth",
+    "title": "The Last Kids on Earth",
+    "author": "Max Brallier",
+    "authors": [
+      "Max Brallier"
+    ],
+    "gradeBands": [
+      "4-5"
+    ],
+    "genre": "spooky",
+    "tags": [
+      "funny",
+      "adventure"
+    ],
+    "readAlikeAuthors": [
+      "Dav Pilkey",
+      "Jeff Kinney"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "zoey-and-sassafras-dragons-and-marshmallows",
+    "title": "Zoey and Sassafras: Dragons and Marshmallows",
+    "author": "Asia Citro",
+    "authors": [
+      "Asia Citro"
+    ],
+    "gradeBands": [
+      "2-3"
+    ],
+    "genre": "scifi",
+    "tags": [
+      "dragons",
+      "animals",
+      "nature",
+      "food"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "jasmine-toguchi-mochi-queen",
+    "title": "Jasmine Toguchi, Mochi Queen",
+    "author": "Debbi Michiko Florence",
+    "authors": [
+      "Debbi Michiko Florence"
+    ],
+    "gradeBands": [
+      "2-3"
+    ],
+    "genre": "real",
+    "tags": [
+      "food",
+      "heart"
+    ],
+    "readAlikeAuthors": [
+      "Raina Telgemeier"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "ballpark-mysteries-the-fenway-foul-up",
+    "title": "Ballpark Mysteries: The Fenway Foul-Up",
+    "author": "David A. Kelly",
+    "authors": [
+      "David A. Kelly"
+    ],
+    "gradeBands": [
+      "2-3",
+      "4-5"
+    ],
+    "genre": "sports",
+    "tags": [
+      "mystery",
+      "city"
+    ],
+    "readAlikeAuthors": [
+      "Mary Pope Osborne"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "bunnicula",
+    "title": "Bunnicula",
+    "author": "Deborah Howe & James Howe",
+    "authors": [
+      "Deborah Howe",
+      "James Howe"
+    ],
+    "gradeBands": [
+      "2-3",
+      "4-5"
+    ],
+    "genre": "spooky",
+    "tags": [
+      "funny",
+      "animals",
+      "food",
+      "mystery"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "goosebumps-night-of-the-living-dummy",
+    "title": "Goosebumps: Night of the Living Dummy",
+    "author": "R. L. Stine",
+    "authors": [
+      "R. L. Stine"
+    ],
+    "gradeBands": [
+      "4-5"
+    ],
+    "genre": "spooky",
+    "tags": [],
+    "review": "approved"
+  },
+  {
+    "id": "encyclopedia-brown-boy-detective",
+    "title": "Encyclopedia Brown, Boy Detective",
+    "author": "Donald J. Sobol",
+    "authors": [
+      "Donald J. Sobol"
+    ],
+    "gradeBands": [
+      "4-5"
+    ],
+    "genre": "mystery",
+    "tags": [
+      "real"
+    ],
+    "readAlikeAuthors": [
+      "Mary Pope Osborne"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "diary-of-a-wimpy-kid",
+    "title": "Diary of a Wimpy Kid",
+    "author": "Jeff Kinney",
+    "authors": [
+      "Jeff Kinney"
+    ],
+    "gradeBands": [
+      "4-5"
+    ],
+    "genre": "funny",
+    "tags": [
+      "school",
+      "real"
+    ],
+    "famousFor": true,
+    "review": "approved"
+  },
+  {
+    "id": "rowley-jefferson-s-awesome-friendly-adventure",
+    "title": "Rowley Jefferson's Awesome Friendly Adventure",
+    "author": "Jeff Kinney",
+    "authors": [
+      "Jeff Kinney"
+    ],
+    "gradeBands": [
+      "4-5"
+    ],
+    "genre": "funny",
+    "tags": [
+      "fantasy",
+      "adventure"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "big-nate-in-a-class-by-himself",
+    "title": "Big Nate: In a Class by Himself",
+    "author": "Lincoln Peirce",
+    "authors": [
+      "Lincoln Peirce"
+    ],
+    "gradeBands": [
+      "4-5"
+    ],
+    "genre": "funny",
+    "tags": [
+      "school"
+    ],
+    "readAlikeAuthors": [
+      "Jeff Kinney",
+      "Dav Pilkey"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "smile",
+    "title": "Smile",
+    "author": "Raina Telgemeier",
+    "authors": [
+      "Raina Telgemeier"
+    ],
+    "gradeBands": [
+      "4-5"
+    ],
+    "genre": "real",
+    "tags": [
+      "heart",
+      "school"
+    ],
+    "famousFor": true,
+    "review": "approved"
+  },
+  {
+    "id": "sisters",
+    "title": "Sisters",
+    "author": "Raina Telgemeier",
+    "authors": [
+      "Raina Telgemeier"
+    ],
+    "gradeBands": [
+      "4-5"
+    ],
+    "genre": "real",
+    "tags": [
+      "heart",
+      "funny"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "new-kid",
+    "title": "New Kid",
+    "author": "Jerry Craft",
+    "authors": [
+      "Jerry Craft"
+    ],
+    "gradeBands": [
+      "4-5"
+    ],
+    "genre": "real",
+    "tags": [
+      "city",
+      "school"
+    ],
+    "readAlikeAuthors": [
+      "Raina Telgemeier",
+      "Jeff Kinney"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "real-friends",
+    "title": "Real Friends",
+    "author": "Shannon Hale",
+    "authors": [
+      "Shannon Hale"
+    ],
+    "gradeBands": [
+      "4-5"
+    ],
+    "genre": "real",
+    "tags": [
+      "heart",
+      "school"
+    ],
+    "readAlikeAuthors": [
+      "Raina Telgemeier"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "the-wild-robot",
+    "title": "The Wild Robot",
+    "author": "Peter Brown",
+    "authors": [
+      "Peter Brown"
+    ],
+    "gradeBands": [
+      "2-3",
+      "4-5"
+    ],
+    "genre": "scifi",
+    "tags": [
+      "nature",
+      "animals",
+      "ocean",
+      "adventure",
+      "heart"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "wings-of-fire-the-dragonet-prophecy",
+    "title": "Wings of Fire: The Dragonet Prophecy",
+    "author": "Tui T. Sutherland",
+    "authors": [
+      "Tui T. Sutherland"
+    ],
+    "gradeBands": [
+      "4-5"
+    ],
+    "genre": "fantasy",
+    "tags": [
+      "dragons",
+      "adventure",
+      "mountains"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "percy-jackson-and-the-lightning-thief",
+    "title": "Percy Jackson and the Lightning Thief",
+    "author": "Rick Riordan",
+    "authors": [
+      "Rick Riordan"
+    ],
+    "gradeBands": [
+      "4-5"
+    ],
+    "genre": "adventure",
+    "tags": [
+      "fantasy",
+      "hero",
+      "city",
+      "ocean"
+    ],
+    "readAlikeAuthors": [
+      "Mary Pope Osborne"
+    ],
+    "review": "approved",
+    "searchTitle": "The Lightning Thief"
+  },
+  {
+    "id": "charlotte-s-web",
+    "title": "Charlotte's Web",
+    "author": "E. B. White",
+    "authors": [
+      "E. B. White"
+    ],
+    "gradeBands": [
+      "2-3",
+      "4-5"
+    ],
+    "genre": "heart",
+    "tags": [
+      "animals",
+      "nature"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "charlie-and-the-chocolate-factory",
+    "title": "Charlie and the Chocolate Factory",
+    "author": "Roald Dahl",
+    "authors": [
+      "Roald Dahl"
+    ],
+    "gradeBands": [
+      "2-3",
+      "4-5"
+    ],
+    "genre": "funny",
+    "tags": [
+      "fantasy",
+      "food"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "zita-the-spacegirl",
+    "title": "Zita the Spacegirl",
+    "author": "Ben Hatke",
+    "authors": [
+      "Ben Hatke"
+    ],
+    "gradeBands": [
+      "4-5"
+    ],
+    "genre": "scifi",
+    "tags": [
+      "adventure",
+      "hero"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "where-the-mountain-meets-the-moon",
+    "title": "Where the Mountain Meets the Moon",
+    "author": "Grace Lin",
+    "authors": [
+      "Grace Lin"
+    ],
+    "gradeBands": [
+      "4-5"
+    ],
+    "genre": "fantasy",
+    "tags": [
+      "mountains",
+      "dragons",
+      "adventure",
+      "heart"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "hatchet",
+    "title": "Hatchet",
+    "author": "Gary Paulsen",
+    "authors": [
+      "Gary Paulsen"
+    ],
+    "gradeBands": [
+      "4-5"
+    ],
+    "genre": "adventure",
+    "tags": [
+      "nature",
+      "real",
+      "mountains"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "island-of-the-blue-dolphins",
+    "title": "Island of the Blue Dolphins",
+    "author": "Scott O'Dell",
+    "authors": [
+      "Scott O'Dell"
+    ],
+    "gradeBands": [
+      "4-5"
+    ],
+    "genre": "adventure",
+    "tags": [
+      "ocean",
+      "real",
+      "nature"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "the-kicks-saving-the-team",
+    "title": "The Kicks: Saving the Team",
+    "author": "Alex Morgan",
+    "authors": [
+      "Alex Morgan"
+    ],
+    "gradeBands": [
+      "4-5"
+    ],
+    "genre": "sports",
+    "tags": [
+      "real",
+      "school"
+    ],
+    "readAlikeAuthors": [
+      "Raina Telgemeier"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "a-bear-called-paddington",
+    "title": "A Bear Called Paddington",
+    "author": "Michael Bond",
+    "authors": [
+      "Michael Bond"
+    ],
+    "gradeBands": [
+      "2-3",
+      "4-5"
+    ],
+    "genre": "funny",
+    "tags": [
+      "city",
+      "animals",
+      "food"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "front-desk",
+    "title": "Front Desk",
+    "author": "Kelly Yang",
+    "authors": [
+      "Kelly Yang"
+    ],
+    "gradeBands": [
+      "4-5"
+    ],
+    "genre": "real",
+    "tags": [
+      "heart"
+    ],
+    "readAlikeAuthors": [
+      "Raina Telgemeier"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "babymouse-queen-of-the-world",
+    "title": "Babymouse: Queen of the World!",
+    "author": "Jennifer L. Holm & Matthew Holm",
+    "authors": [
+      "Jennifer L. Holm",
+      "Matthew Holm"
+    ],
+    "gradeBands": [
+      "2-3",
+      "4-5"
+    ],
+    "genre": "funny",
+    "tags": [
+      "royal",
+      "animals",
+      "school"
+    ],
+    "readAlikeAuthors": [
+      "Raina Telgemeier",
+      "Dav Pilkey"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "amulet-the-stonekeeper",
+    "title": "Amulet: The Stonekeeper",
+    "author": "Kazu Kibuishi",
+    "authors": [
+      "Kazu Kibuishi"
+    ],
+    "gradeBands": [
+      "4-5"
+    ],
+    "genre": "fantasy",
+    "tags": [
+      "adventure",
+      "spooky"
+    ],
+    "review": "approved"
+  },
+  {
+    "id": "where-the-wild-things-are",
+    "title": "Where the Wild Things Are",
+    "author": "Maurice Sendak",
+    "authors": [
+      "Maurice Sendak"
+    ],
+    "gradeBands": [
+      "K-1"
+    ],
+    "genre": "adventure",
+    "tags": [
+      "fantasy"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "we-re-going-on-a-bear-hunt",
+    "title": "We're Going on a Bear Hunt",
+    "author": "Michael Rosen",
+    "authors": [
+      "Michael Rosen"
+    ],
+    "gradeBands": [
+      "K-1"
+    ],
+    "genre": "adventure",
+    "tags": [
+      "nature",
+      "animals"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "harold-and-the-purple-crayon",
+    "title": "Harold and the Purple Crayon",
+    "author": "Crockett Johnson",
+    "authors": [
+      "Crockett Johnson"
+    ],
+    "gradeBands": [
+      "K-1"
+    ],
+    "genre": "adventure",
+    "tags": [
+      "fantasy"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "flat-stanley",
+    "title": "Flat Stanley",
+    "author": "Jeff Brown",
+    "authors": [
+      "Jeff Brown"
+    ],
+    "gradeBands": [
+      "2-3"
+    ],
+    "genre": "adventure",
+    "tags": [
+      "funny",
+      "city"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "i-want-my-hat-back",
+    "title": "I Want My Hat Back",
+    "author": "Jon Klassen",
+    "authors": [
+      "Jon Klassen"
+    ],
+    "gradeBands": [
+      "K-1"
+    ],
+    "genre": "mystery",
+    "tags": [
+      "animals",
+      "funny"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "cam-jansen-and-the-mystery-of-the-stolen-diamonds",
+    "title": "Cam Jansen and the Mystery of the Stolen Diamonds",
+    "author": "David A. Adler",
+    "authors": [
+      "David A. Adler"
+    ],
+    "gradeBands": [
+      "2-3"
+    ],
+    "genre": "mystery",
+    "tags": [
+      "city"
+    ],
+    "readAlikeAuthors": [
+      "Mary Pope Osborne"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "escape-from-mr-lemoncello-s-library",
+    "title": "Escape from Mr. Lemoncello's Library",
+    "author": "Chris Grabenstein",
+    "authors": [
+      "Chris Grabenstein"
+    ],
+    "gradeBands": [
+      "4-5"
+    ],
+    "genre": "mystery",
+    "tags": [
+      "school",
+      "funny"
+    ],
+    "readAlikeAuthors": [
+      "Jeff Kinney"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "the-westing-game",
+    "title": "The Westing Game",
+    "author": "Ellen Raskin",
+    "authors": [
+      "Ellen Raskin"
+    ],
+    "gradeBands": [
+      "4-5"
+    ],
+    "genre": "mystery",
+    "tags": [
+      "city"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "the-snowy-day",
+    "title": "The Snowy Day",
+    "author": "Ezra Jack Keats",
+    "authors": [
+      "Ezra Jack Keats"
+    ],
+    "gradeBands": [
+      "K-1"
+    ],
+    "genre": "real",
+    "tags": [
+      "city",
+      "nature"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "knuffle-bunny",
+    "title": "Knuffle Bunny",
+    "author": "Mo Willems",
+    "authors": [
+      "Mo Willems"
+    ],
+    "gradeBands": [
+      "K-1"
+    ],
+    "genre": "real",
+    "tags": [
+      "city",
+      "funny",
+      "heart"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "froggy-plays-soccer",
+    "title": "Froggy Plays Soccer",
+    "author": "Jonathan London",
+    "authors": [
+      "Jonathan London"
+    ],
+    "gradeBands": [
+      "K-1"
+    ],
+    "genre": "sports",
+    "tags": [
+      "animals",
+      "funny"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "the-kid-who-only-hit-homers",
+    "title": "The Kid Who Only Hit Homers",
+    "author": "Matt Christopher",
+    "authors": [
+      "Matt Christopher"
+    ],
+    "gradeBands": [
+      "2-3",
+      "4-5"
+    ],
+    "genre": "sports",
+    "tags": [
+      "real"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "because-of-winn-dixie",
+    "title": "Because of Winn-Dixie",
+    "author": "Kate DiCamillo",
+    "authors": [
+      "Kate DiCamillo"
+    ],
+    "gradeBands": [
+      "4-5"
+    ],
+    "genre": "heart",
+    "tags": [
+      "animals",
+      "real"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "the-one-and-only-ivan",
+    "title": "The One and Only Ivan",
+    "author": "Katherine Applegate",
+    "authors": [
+      "Katherine Applegate"
+    ],
+    "gradeBands": [
+      "4-5"
+    ],
+    "genre": "heart",
+    "tags": [
+      "animals",
+      "city"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "room-on-the-broom",
+    "title": "Room on the Broom",
+    "author": "Julia Donaldson",
+    "authors": [
+      "Julia Donaldson"
+    ],
+    "gradeBands": [
+      "K-1"
+    ],
+    "genre": "spooky",
+    "tags": [
+      "fantasy",
+      "funny",
+      "animals"
+    ],
+    "review": "pending"
+  },
+  {
+    "id": "the-little-old-lady-who-was-not-afraid-of-anything",
+    "title": "The Little Old Lady Who Was Not Afraid of Anything",
+    "author": "Linda Williams",
+    "authors": [
+      "Linda Williams"
+    ],
+    "gradeBands": [
+      "K-1"
+    ],
+    "genre": "spooky",
+    "tags": [
+      "funny",
+      "nature"
+    ],
+    "review": "pending"
+  }
+]
