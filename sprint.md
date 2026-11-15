@@ -203,7 +203,14 @@ The backpack shows popular covers for the kid's grade. Tapping ❤️ on books t
 ### S3-6 Guest mode, fully in the browser ✅
 The approved catalog is bundled into the game (about 3.5 KB gzipped), and the engine runs in the browser. **No server is needed to play.** Covers load through our API's cover proxy, so kids' browsers never contact Open Library. If covers can't load, the prototype-style pixel cover shows instead.
 
-**Tests:** 61 pass. New ones cover the loot slots, rotation, swap, reasons, the 8 trail questions, the walking-time budget, a valid request from a finished quest, and saved/rated/loved books never coming back. Played twice end to end in a browser at phone size with zero errors.
+### S3-7 The Great Library + Play again any time ✅ *(team request)*
+1. The treasure screen has a **✕** at the top right. Closing it makes Page say "Check out the books in your library!" and shows **📚 Go to the library** and **Play again** buttons.
+2. **📚 The Great Library** looks like a library: wooden shelves of covers. "⭐ Picked for you" comes first, then one shelf per story type, the kid's favorites first. It shows books for their grade. Tap a cover to hear about it; tap ⭐ to mark "I want to read this".
+3. ⭐ books go into the 🎒 backpack (one list of "my books") and **steer the next quest**: their genre and tags count, capped so the answers still matter. They're never recommended back. A 📚 button in the HUD appears after the first chest.
+4. **🔄 Play again in the HUD, any time.** Mid-quest, Page asks "Start a new quest?" (Yes/No) so a stray tap doesn't lose progress. After the chest, it restarts right away. A restart cancels the old quest safely.
+5. "Welcome back / did you read…?" now happens once per visit, not on every restart.
+
+**Tests:** 63 pass (adds library shelves + ⭐ interest tests). Earlier: 61 pass. New ones cover the loot slots, rotation, swap, reasons, the 8 trail questions, the walking-time budget, a valid request from a finished quest, and saved/rated/loved books never coming back. Played twice end to end in a browser at phone size with zero errors.
 
 ## Sprint 4: Classroom accounts + pilot (2 weeks) ⬜ (on hold: not started yet, per the team)
 1. **Adult auth (Supabase Auth)** + grown-ups dashboard: create class, printable login cards, delete/export.

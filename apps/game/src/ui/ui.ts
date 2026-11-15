@@ -74,6 +74,9 @@ export class UI {
   private meter!: HTMLElement;
   private chestIcon!: HTMLElement;
   private bagCount!: HTMLElement;
+  private libBtn!: HTMLButtonElement;
+  onLibrary?: () => void;
+  onPlayAgain?: () => void;
   private hud!: HTMLElement;
   private announce: HTMLElement;
   onBackpack?: () => void;
@@ -130,7 +133,19 @@ export class UI {
       sfx.tap();
     });
     const tools = el("div", "tools");
-    tools.append(pts, bag, sound);
+    this.libBtn = btn("icon-btn lib", "📚", "The Great Library");
+    this.libBtn.hidden = true;
+    this.libBtn.addEventListener("click", () => {
+      if (this.busy) return;
+      sfx.tap();
+      this.onLibrary?.();
+    });
+    const replay = btn("icon-btn replay", "🔄", "Play again");
+    replay.addEventListener("click", () => {
+      sfx.tap();
+      this.onPlayAgain?.();
+    });
+    tools.append(pts, this.libBtn, bag, replay, sound);
     this.hud.append(this.meter, tools);
     this.root.appendChild(this.hud);
   }
@@ -157,6 +172,10 @@ export class UI {
     this.chestIcon.classList.remove("wiggle");
     void this.chestIcon.offsetWidth;
     this.chestIcon.classList.add("wiggle");
+  }
+
+  setLibraryVisible(v: boolean) {
+    this.libBtn.hidden = !v;
   }
 
   setBackpackCount(n: number) {
@@ -187,6 +206,51 @@ export class UI {
     });
   }
   clearPrompt = () => {};
+
+  /** Close every dialog, panel, and prompt (used when restarting). Pending flows are cancelled by the controller. */
+  reset() {
+    stopSpeaking();
+    this.root.querySelectorAll(".dialog, .panel, .after-bar, .prompt, .toast, .confirm").forEach((e) => e.remove());
+    this.clearPrompt = () => {};
+    this.busy = false;
+  }
+
+  /** Big yes/no question from a character. */
+  confirm(who: Speaker, text: string): Promise<boolean> {
+    return new Promise((resolve) => {
+      const wasBusy = this.busy;
+      this.busy = true;
+      const box = el("div", "dialog confirm");
+      box.setAttribute("role", "alertdialog");
+      const head = el("div", "who");
+      const portrait = el("div", "portrait");
+      const s = spriteFor(who.sprite);
+      if (s) {
+        const c = spriteCanvas(s, 4);
+        c.className = "px";
+        portrait.appendChild(c);
+      }
+      const col = el("div");
+      col.append(el("div", "name", who.name), el("p", "line", text));
+      head.append(portrait, col, el("span"));
+      const row = el("div", "row");
+      const yes = btn("big-btn", "Yes, start over");
+      const no = btn("big-btn alt", "No, keep going");
+      const done = (v: boolean) => {
+        stopSpeaking();
+        box.remove();
+        this.busy = wasBusy;
+        resolve(v);
+      };
+      yes.addEventListener("click", () => done(true));
+      no.addEventListener("click", () => done(false));
+      row.append(no, yes);
+      box.append(head, row);
+      this.root.appendChild(box);
+      void say(text);
+      no.focus();
+    });
+  }
 
   // ---------- Title ----------
   title(returning: boolean): Promise<"play" | "new"> {
@@ -302,6 +366,8 @@ export class UI {
       onSwap: (slot: LootSlot) => LootItem | undefined;
       onPlayAgain: () => void;
       onBackpack: () => void;
+      onLibrary: () => void;
+      onClose: () => void;
       isSaved: (bookId: string) => boolean;
     },
   ) {
@@ -309,6 +375,13 @@ export class UI {
     const panel = el("div", "panel loot");
     panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-label", "Your treasure books");
+    const close = btn("icon-btn close", "✕", "Close");
+    close.addEventListener("click", () => {
+      sfx.tap();
+      panel.remove();
+      this.busy = false;
+      h.onClose();
+    });
     const head = el("div", "loot-head");
     const chest = spriteCanvas(CHEST_SPRITES.open, 5);
     chest.className = "px";
@@ -358,13 +431,103 @@ export class UI {
       this.busy = false;
       h.onPlayAgain();
     });
+    const lib = btn("big-btn library-btn", "📚 Explore the library");
+    lib.addEventListener("click", () => h.onLibrary());
     const bag = btn("big-btn alt", "🎒 My backpack");
     bag.addEventListener("click", () => h.onBackpack());
-    foot.append(again, bag);
+    foot.append(again, lib, bag);
     const note = el("p", "note", "Grown-ups: these books are easy to find at a school or public library.");
-    panel.append(head, el("p", "label", "Your story types"), chips, grid, foot, note);
+    panel.append(close, head, el("p", "label", "Your story types"), chips, grid, foot, note);
     this.root.appendChild(panel);
     panel.scrollTop = 0;
+  }
+
+  /** After the chest is closed: big buttons for the library and another round. */
+  showAfterChest(h: { onLibrary: () => void; onPlayAgain: () => void }) {
+    this.busy = true;
+    const bar = el("div", "after-bar");
+    const lib = btn("big-btn library-btn", "📚 Go to the library");
+    lib.addEventListener("click", () => h.onLibrary());
+    const again = btn("big-btn alt", "Play again");
+    again.addEventListener("click", () => {
+      bar.remove();
+      this.busy = false;
+      h.onPlayAgain();
+    });
+    bar.append(lib, again);
+    this.root.appendChild(bar);
+    lib.focus();
+  }
+
+  // ---------- The Great Library: browse shelves, ⭐ books you want to read ----------
+  showLibrary(m: {
+    shelves: { id: string; title: string; color: string; books: (ShelfBook & { reason: string })[] }[];
+    isStarred: (id: string) => boolean;
+    onStar: (id: string, starred: boolean) => void;
+    onInspect: (b: ShelfBook & { reason: string }) => void;
+    onClose: () => void;
+  }) {
+    const wasBusy = this.busy;
+    this.busy = true;
+    const panel = el("div", "panel library");
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-label", "The Great Library");
+    const close = btn("icon-btn close", "✕", "Close the library");
+    const done = () => {
+      stopSpeaking();
+      panel.remove();
+      this.busy = wasBusy;
+      m.onClose();
+    };
+    close.addEventListener("click", done);
+
+    const head = el("div", "lib-head");
+    const owl = spriteCanvas(NPC_SPRITES.owl, 4);
+    owl.className = "px";
+    const words = el("div");
+    words.append(el("h2", "", "📚 The Great Library"), el("p", "", "Check out the books in your library! Tap ⭐ on books you want to read."));
+    head.append(owl, words);
+    panel.append(close, head);
+
+    // The same book can sit on two shelves; keep all of its stars in sync.
+    const syncers = new Map<string, (() => void)[]>();
+    for (const s of m.shelves) {
+      if (!s.books.length) continue;
+      const shelf = el("section", "lib-shelf");
+      const title = el("h3", "shelf-title", s.title);
+      title.style.setProperty("--c", s.color);
+      const row = el("div", "shelf-row");
+      for (const b of s.books) {
+        const item = el("div", "lib-book");
+        const cover = btn("cover-btn", "", `Hear about ${b.title}`);
+        cover.appendChild(coverEl(b));
+        cover.addEventListener("click", () => m.onInspect(b));
+        const star = btn("star-btn", "", "");
+        const sync = () => {
+          const on = m.isStarred(b.id);
+          star.textContent = on ? "⭐" : "☆";
+          star.classList.toggle("on", on);
+          star.setAttribute("aria-pressed", String(on));
+          star.setAttribute("aria-label", on ? `${b.title}: I want to read this` : `Mark ${b.title}: I want to read this`);
+        };
+        sync();
+        syncers.set(b.id, [...(syncers.get(b.id) ?? []), sync]);
+        star.addEventListener("click", () => {
+          m.onStar(b.id, !m.isStarred(b.id));
+          for (const f of syncers.get(b.id) ?? []) f();
+        });
+        item.append(cover, star, el("p", "lib-title", b.title));
+        row.appendChild(item);
+      }
+      shelf.append(title, row);
+      panel.appendChild(shelf);
+    }
+    const ok = btn("big-btn", "Done");
+    ok.addEventListener("click", done);
+    panel.appendChild(ok);
+    this.root.appendChild(panel);
+    panel.scrollTop = 0;
+    close.focus({ preventScroll: true });
   }
 
   // ---------- Backpack: rate books, earn hats, mark books you love ----------

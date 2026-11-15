@@ -28,7 +28,7 @@ npm run typecheck    # TypeScript check for the game
 npm run game:build   # production build in apps/game/dist (static files, host anywhere)
 ```
 
-**About 2 minutes from Play to books.** Your hero walks a short trail. At each stop a character asks one of the 8 picture questions, and every answer fills the **treasure meter** (+10 points). At the end, the treasure chest opens with 3 books: 🏆 Golden Book, 🤝 Friend's Pick, 🥚 Mystery Egg. Save books to your 🎒 backpack, then come back to rate them 👍/👎/🤷 and earn hats.
+**About 2 minutes from Play to books.** Your hero walks a short trail. At each stop a character asks one of the 8 picture questions, and every answer fills the **treasure meter** (+10 points). At the end, the treasure chest opens with 3 books: 🏆 Golden Book, 🤝 Friend's Pick, 🥚 Mystery Egg. Save books to your 🎒 backpack, browse more in the 📚 **Great Library** (tap ⭐ on books you want to read; they steer your next quest), then come back to rate them 👍/👎/🤷 and earn hats. 🔄 starts a new quest any time.
 
 - Questions, characters, and scenery: `apps/game/src/content/trail.ts`
 - The game runs fully in the browser with the bundled catalog (no login, nothing sent to a server). Only cover images come from our API.

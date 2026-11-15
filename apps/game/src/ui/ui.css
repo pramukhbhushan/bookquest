@@ -143,3 +143,26 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- After the chest + the Great Library ---------- */
+.after-bar { position: absolute; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; width: min(560px, calc(100% - 16px)); }
+.library-btn { background: #8a5a2c; }
+.loot .close, .library .close { position: absolute; top: 8px; right: 8px; z-index: 2; }
+.loot, .library { padding-top: 20px; }
+.loot-head { padding-right: 60px; }
+.library { background: #f6e7c8; }
+.lib-head { display: flex; gap: 14px; align-items: center; padding-right: 60px; }
+.lib-head canvas { width: 64px; height: 64px; flex: none; }
+.lib-head p { margin: 4px 0 0; font-size: 17px; }
+.lib-shelf { display: flex; flex-direction: column; gap: 4px; }
+.shelf-title { margin: 0; align-self: flex-start; font-family: var(--f-pixel); font-size: 19px; color: #fff; background: var(--c, #6b3e22); padding: 4px 12px; box-shadow: 0 0 0 3px var(--ink); }
+.shelf-row { display: flex; gap: 14px; overflow-x: auto; padding: 10px 6px 0; background: linear-gradient(transparent calc(100% - 14px), #8a5a2c calc(100% - 14px), #8a5a2c calc(100% - 4px), #5a3a1a calc(100% - 4px)); scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+.lib-book { flex: none; width: 112px; display: flex; flex-direction: column; position: relative; scroll-snap-align: start; padding-bottom: 18px; }
+.lib-book .cover { width: 104px; max-width: 104px; padding: 6px 6px 6px 12px; margin: 4px 4px 6px; }
+.lib-book .cover span { font-size: 11px; }
+.lib-title { margin: 0; font-size: 12px; font-weight: 700; line-height: 1.2; height: 2.4em; overflow: hidden; }
+.star-btn { position: absolute; top: -4px; right: -4px; z-index: 3; appearance: none; border: 0; cursor: pointer; width: 48px; height: 48px; font-size: 26px; background: var(--paper); box-shadow: 0 0 0 3px var(--ink); display: grid; place-items: center; }
+.star-btn.on { background: var(--sun); }
+.confirm { z-index: 30; }
+.confirm .row { gap: 8px; flex-wrap: wrap; }
+.icon-btn[hidden] { display: none; }

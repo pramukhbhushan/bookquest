@@ -1,8 +1,8 @@
 // Story flow for the quest trail: 8 picture questions → treasure chest → backpack, ratings, hats.
-import type { LootItem, LootSlot } from "@bookquest/recs";
+import { GENRE_INFO, type LootItem, type LootSlot } from "@bookquest/recs";
 import { HAT_ORDER } from "./art/sprites.ts";
 import { coverUrl, STOPS } from "./content/trail.ts";
-import { bookById, shelfBooks, storyTypes, treasure } from "./picks.ts";
+import { bookById, libraryShelves, shelfBooks, storyTypes, treasure } from "./picks.ts";
 import type { TrailScene } from "./scenes/TrailScene.ts";
 import { say, sfx } from "./systems/audio.ts";
 import { writeSave, type RatingValue, type SaveData } from "./systems/save.ts";
@@ -22,6 +22,11 @@ export class GameController {
   private swappedOut: string[] = [];
   private lastSeg = 0;
   private waitingForChest = false;
+  /** Bumped on every restart; an interrupted quest sees a different id and stops. */
+  private questId = 0;
+  private chestOpen = false;
+  /** Page greets returning players once per visit, not on every restart. */
+  private greeted = false;
   private saveTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(save: SaveData, ui: UI) {
@@ -31,6 +36,8 @@ export class GameController {
     ui.mountHud(N);
     ui.setBackpackCount(save.backpack.length);
     ui.onBackpack = () => void this.openBackpack();
+    ui.onLibrary = () => void this.openLibrary();
+    ui.onPlayAgain = () => void this.requestPlayAgain();
   }
 
   persist() {
@@ -56,32 +63,42 @@ export class GameController {
 
   // ---------- the quest ----------
   private async runQuest() {
+    const id = ++this.questId;
+    const stale = () => id !== this.questId;
+    this.chestOpen = false;
     const s = this.save;
     const returning = Boolean(s.character && s.grade !== undefined);
     // A new quest keeps who you are and your grade; the story questions are asked fresh.
     s.answers = returning ? { hero: s.character!, grade: `grade${s.grade}` } : {};
     if (returning) this.trail!.setCharacter(s.character!);
     this.progress();
+    this.ui.setLibraryVisible(false); // the library opens after the chest, so the quest stays short
 
-    if (returning) {
-      const unrated = s.backpack.filter((id) => !s.ratings[id]);
+    // "Welcome back / did you read…?" only when coming back later, not on a restart in the same visit.
+    const greet = returning && !this.greeted;
+    this.greeted = true;
+    if (greet) {
+      const unrated = s.backpack.filter((b) => !s.ratings[b]);
       if (unrated.length) {
         await this.ui.talk(PAGE, ["Welcome back! Did you read any of your treasure books? Tell me in your backpack, and earn a hat!"]);
         await this.openBackpack();
       } else {
         await this.ui.talk(PAGE, ["Welcome back! Let's find even more books!"]);
       }
+      if (stale()) return;
     }
 
     for (const [i, stop] of STOPS.entries()) {
       if (s.answers[stop.id]) continue;
       await this.trail!.walkTo(this.trail!.layout.stopX[i]);
+      if (stale()) return;
       const res = await this.ui.talk(
         stop.speaker,
         [stop.line],
         stop.options.map((o) => ({ id: o.id, label: o.label, sub: o.sub, art: o.id })),
       );
-      const choice = res.choice!;
+      if (stale() || !res.choice) return;
+      const choice = res.choice;
       s.answers[stop.id] = choice;
       if (stop.kind === "character") {
         s.character = choice;
@@ -99,11 +116,21 @@ export class GameController {
 
     this.tracker.log("quest_complete", { quest_id: "treasure_trail" });
     await this.trail!.walkTo(this.trail!.chestTileX);
+    if (stale()) return;
     this.waitingForChest = true;
     void say("You filled the treasure meter! Tap the chest!");
     await this.ui.prompt("✨ Tap the chest! ✨");
     this.waitingForChest = false;
+    if (stale()) return;
     this.openTreasure();
+  }
+
+  /** 🔄 in the HUD: restart any time. Mid-quest, Page checks first so a stray tap doesn't lose progress. */
+  private async requestPlayAgain() {
+    const base = this.save.character ? 2 : 0;
+    const midQuest = !this.chestOpen && this.answered() > base;
+    if (midQuest && !(await this.ui.confirm(PAGE, "Start a new quest? Your treasure meter will start over."))) return;
+    this.playAgain();
   }
 
   /** Banner when the hero walks into a new place. */
@@ -122,6 +149,7 @@ export class GameController {
   // ---------- treasure chest ----------
   private openTreasure() {
     const s = this.save;
+    this.chestOpen = true;
     this.trail!.openChest();
     sfx.star();
     this.loot = treasure(s);
@@ -149,10 +177,57 @@ export class GameController {
         this.tracker.log("book_save", { book_id: b.id, slot });
       },
       onSwap: (slot) => this.swap(slot),
-      onPlayAgain: () => {
-        this.trail!.scene.restart({ game: this });
-      },
+      onPlayAgain: () => this.playAgain(),
       onBackpack: () => void this.openBackpack(),
+      onLibrary: () => void this.openLibrary(),
+      onClose: () => {
+        void say("Check out the books in your library!");
+        this.ui.showAfterChest({ onLibrary: () => void this.openLibrary(), onPlayAgain: () => this.playAgain() });
+      },
+    });
+    this.ui.setLibraryVisible(true);
+  }
+
+  private playAgain() {
+    this.questId++; // stop any quest still in progress
+    this.waitingForChest = false;
+    this.ui.reset();
+    this.trail!.scene.restart({ game: this });
+  }
+
+  // ---------- the Great Library: browse more books, ⭐ the ones you want to read ----------
+  openLibrary(): Promise<void> {
+    const s = this.save;
+    const shelves = libraryShelves(s).map((sh) => ({
+      id: sh.id,
+      title: sh.genre ? GENRE_INFO[sh.genre].name : "⭐ Picked for you",
+      color: sh.genre ? GENRE_INFO[sh.genre].color : "#5a3df0",
+      books: sh.books.map(({ book, reason }) => ({ ...this.toShelf(book.id)!, reason })),
+    }));
+    void say("Check out the books in your library! Tap the star on books you want to read.");
+    this.tracker.log("zone_enter", {}, "library");
+    return new Promise((resolve) => {
+      this.ui.showLibrary({
+        shelves,
+        isStarred: (id) => s.backpack.includes(id),
+        onStar: (id, on) => {
+          if (on && !s.backpack.includes(id)) {
+            s.backpack.push(id);
+            sfx.pick();
+            this.tracker.log("book_save", { book_id: id, source: "library" });
+          } else if (!on && !s.ratings[id]) {
+            s.backpack = s.backpack.filter((x) => x !== id);
+            sfx.tap();
+          }
+          this.ui.setBackpackCount(s.backpack.length);
+          this.persist();
+        },
+        onInspect: (b) => {
+          void say(`${b.title}, by ${b.author}. ${b.reason}.`);
+          this.tracker.log("book_inspect", { book_id: b.id, source: "library" });
+        },
+        onClose: () => resolve(),
+      });
     });
   }
 
