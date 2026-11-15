@@ -170,15 +170,42 @@ Dragon Mountain, Space Dock, Mystery Swamp, Sports Arena, and Funny Town. Each h
 
 **Tests:** 52 pass, including 5 for signals and 5 for the map (deterministic, everything reachable, items in the right zones, fair distances, NPC options match quiz weights). Played end to end in a browser at desktop and phone size: intro → 5 NPCs → 10 items → library door, with zero errors. The build is about 360 KB gzipped.
 
-## Sprint 3: Learning from play + chest ending (2 weeks) ⬜
-1. **Events → interest profile:** the plan.md §3.5 weights, with dwell caps, idle detection, and exposure normalization.
-2. **Engine v2:** 3 loot slots (Golden / Friend's Pick / Mystery Egg) plus diversity caps across chapters.
-3. **Treasure chest scene:** reroll, Backpack, and "because you…" voice lines.
-4. **Return flow:** ratings → unlocks (same reward for 👍, 👎, or didn't read).
-5. **My Bookshelf:** favorite-book picker → author affinity.
-6. **Guest mode** fully client-side with the catalog snapshot.
+## Sprint 3: Quick quest trail + treasure chest ✅
 
-## Sprint 4: Classroom accounts + pilot (2 weeks) ⬜
+### Design change (2026-11-14, from team feedback)
+The Sprint 2 open world took too long to reach books. Kids should get books in **2–3 minutes**, see their recommendation **coming closer with every interaction**, and the game should use **the prototype's questions, made visual and game-like**, not a 10-level game. So:
+
+- **The free-roam map is replaced by a short quest trail.** The hero walks itself from stop to stop (Library → Dragon Mountain → Mystery Swamp → Space Dock → Funny Town → Sports Arena → treasure chest). At each stop a character asks one of the prototype's 8 questions with its picture cards. Kids only tap pictures.
+- **A big treasure meter** at the top (like the prototype's progress bar) fills one segment per answer with **+10 points**, and the chest icon at the end wiggles. It always shows how close the books are.
+- **Measured:** about **50 seconds** from Play to books for a kid who looks at each question for 3 s, and **32 s** for a returning player (hero and grade are remembered, so 6 questions).
+- Kept from Sprint 2: pixel art, characters, zone looks, Page, sound, local save, and the event log. Dropped: free walking, zone dwell time, the Story Compass (the meter does its job better).
+
+### S3-1 Quest trail ✅
+`content/trail.ts` (questions, characters, scenery), `world/trail.ts` (map strip), `scenes/TrailScene.ts` (auto-walk, place banners, chest). The camera shows the trail strip under the HUD, with the question below. It works at phone and desktop sizes.
+
+### S3-2 Treasure chest loot (engine v2) ✅
+`packages/recs/src/loot.ts`, `openChest()`:
+- 🏆 **Golden Book:** the best match to the kid's **answers** (favorite-author boosts are ignored here).
+- 🤝 **Friend's Pick:** a favorite author, a read-alike, or an author they rated 👍. Otherwise a strong pick in a different genre.
+- 🥚 **Mystery Egg:** a genre the kid hasn't shown interest in, rotating across chests ("A new kind of story to try: Mystery!").
+- No book from the last 3 chests comes back, no author appears twice in a chest, and genres shown a lot lately count less.
+- **🔄 Swap** (once per book) and **🎒 Save**. Tapping a cover reads the title, author, and reason aloud.
+
+### S3-3 Ratings → hats ✅
+In the 🎒 backpack, saved books get 👍 / 👎 / 🤷 (didn't read). **Any** rating earns the next hat (Crown → Wizard Hat → Space Helmet), so kids answer honestly. The hero wears the hat on the trail. Ratings feed the next chest (👍 boosts that genre and author, 👎 lowers them), and rated or saved books are never recommended again.
+
+### S3-4 Welcome back ✅
+A returning player keeps their hero and grade. If the backpack has unrated books, Page asks "Did you read any of your treasure books?" and opens the backpack first.
+
+### S3-5 "Books I love" shelf ✅
+The backpack shows popular covers for the kid's grade. Tapping ❤️ on books they already read and loved counts like a 👍 (it boosts that author and genre) and keeps those books out of the chest.
+
+### S3-6 Guest mode, fully in the browser ✅
+The approved catalog is bundled into the game (about 3.5 KB gzipped), and the engine runs in the browser. **No server is needed to play.** Covers load through our API's cover proxy, so kids' browsers never contact Open Library. If covers can't load, the prototype-style pixel cover shows instead.
+
+**Tests:** 61 pass. New ones cover the loot slots, rotation, swap, reasons, the 8 trail questions, the walking-time budget, a valid request from a finished quest, and saved/rated/loved books never coming back. Played twice end to end in a browser at phone size with zero errors.
+
+## Sprint 4: Classroom accounts + pilot (2 weeks) ⬜ (on hold: not started yet, per the team)
 1. **Adult auth (Supabase Auth)** + grown-ups dashboard: create class, printable login cards, delete/export.
 2. **Kid login:** class code + avatar + picture password → HMAC session token.
 3. **Server-side progress and events:** plan.md §5–6 tables and endpoints, RLS, rate limits.

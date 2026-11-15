@@ -1,32 +1,34 @@
 // Guest save, kept only in this browser (IndexedDB, falling back to localStorage, then memory).
 // COPPA: nothing here is sent to a server in guest mode.
-import type { GameEvent } from "@bookquest/recs";
-import type { CharacterId, Pt } from "../content/world.ts";
+import type { GameEvent, PastChest } from "@bookquest/recs";
+
+export type RatingValue = "up" | "down" | "not_read";
 
 export interface SaveData {
-  v: 1;
+  v: 2;
   createdAt: string;
-  character?: CharacterId;
+  character?: string;
   /** 0 = K–1, 1 = 2–3, 2 = 4–5 */
   grade?: 0 | 1 | 2;
-  introDone: boolean;
-  chapter: number;
-  pos: Pt;
-  /** Item IDs collected (stars + treasures). */
-  items: string[];
-  /** NPC id → option chosen. */
-  talked: Record<string, string>;
-  /** Zones Page has already welcomed you to. */
-  welcomed: string[];
+  /** Stop id → option id, for the current quest. */
+  answers: Record<string, string>;
+  /** Saved treasure books (book ids), newest last. */
+  backpack: string[];
+  ratings: Record<string, RatingValue>;
+  /** Books the kid already read and loved ("Books I love" shelf). */
+  favorites: string[];
+  chests: PastChest[];
+  hats: string[];
+  hat?: string;
+  quests: number;
   events: GameEvent[];
-  sessions: number;
 }
 
 export const MAX_EVENTS = 3000;
-const KEY = "bq-save-v1";
+const KEY = "bq-save-v2";
 
-export function newSave(start: Pt): SaveData {
-  return { v: 1, createdAt: new Date().toISOString(), introDone: false, chapter: 1, pos: start, items: [], talked: {}, welcomed: [], events: [], sessions: 0 };
+export function newSave(): SaveData {
+  return { v: 2, createdAt: new Date().toISOString(), answers: {}, backpack: [], ratings: {}, favorites: [], chests: [], hats: [], quests: 0, events: [] };
 }
 
 function openDb(): Promise<IDBDatabase> {
@@ -40,6 +42,8 @@ function openDb(): Promise<IDBDatabase> {
 
 let memory: SaveData | undefined;
 
+const valid = (v: unknown): v is SaveData => Boolean(v) && (v as SaveData).v === 2;
+
 export async function loadSave(): Promise<SaveData | undefined> {
   try {
     const db = await openDb();
@@ -48,13 +52,14 @@ export async function loadSave(): Promise<SaveData | undefined> {
       r.onsuccess = () => resolve(r.result);
       r.onerror = () => reject(r.error);
     });
-    if (v && (v as SaveData).v === 1) return v as SaveData;
+    if (valid(v)) return v;
   } catch {
     /* fall through */
   }
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return JSON.parse(raw) as SaveData;
+    const v = raw ? JSON.parse(raw) : undefined;
+    if (valid(v)) return v;
   } catch {
     /* fall through */
   }

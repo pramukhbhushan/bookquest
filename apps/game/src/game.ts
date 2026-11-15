@@ -1,162 +1,239 @@
-// Story flow: intro, quests, conversations, compass reactions. Scenes handle movement; this handles meaning.
-import { GENRE_INFO, type Genre, type GameEvent, type SignalProfile } from "@bookquest/recs";
-import { CHARACTERS, GRADE_OPTIONS, STAR_IDS, zoneById, optionLabel, type CharacterId, type Npc, type Pt } from "./content/world.ts";
-import { sfx } from "./systems/audio.ts";
-import { writeSave, type SaveData } from "./systems/save.ts";
+// Story flow for the quest trail: 8 picture questions → treasure chest → backpack, ratings, hats.
+import type { LootItem, LootSlot } from "@bookquest/recs";
+import { HAT_ORDER } from "./art/sprites.ts";
+import { coverUrl, STOPS } from "./content/trail.ts";
+import { bookById, shelfBooks, storyTypes, treasure } from "./picks.ts";
+import type { TrailScene } from "./scenes/TrailScene.ts";
+import { say, sfx } from "./systems/audio.ts";
+import { writeSave, type RatingValue, type SaveData } from "./systems/save.ts";
 import { Tracker } from "./systems/tracker.ts";
-import type { Speaker, UI } from "./ui/ui.ts";
-import type { WorldScene } from "./scenes/WorldScene.ts";
+import { SEG_W } from "./world/trail.ts";
+import type { ShelfBook, UI } from "./ui/ui.ts";
 
-export const PAGE: Speaker = { name: "Page the Owl", sprite: "owl" };
-const GRADE_LABELS = ["K – 1st grade", "2nd – 3rd grade", "4th – 5th grade"];
+export const PAGE = { name: "Page the Owl", sprite: "owl" };
+const N = STOPS.length;
 
 export class GameController {
   save: SaveData;
   ui: UI;
   tracker: Tracker;
-  world?: WorldScene;
-  private lastTop: Genre | undefined;
+  trail?: TrailScene;
+  private loot: LootItem[] = [];
+  private swappedOut: string[] = [];
+  private lastSeg = 0;
+  private waitingForChest = false;
   private saveTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(save: SaveData, ui: UI) {
     this.save = save;
     this.ui = ui;
-    this.tracker = new Tracker(save, () => this.persist(), (p, e) => this.onProfile(p, e));
-    this.lastTop = this.tracker.profile.topGenres[0];
-    ui.mountHud(STAR_IDS.length);
-    ui.setStars(this.starCount(), STAR_IDS.length);
-    ui.setCompass(this.lastTop);
-    ui.onCompassTap = () => void this.explainCompass();
+    this.tracker = new Tracker(save, () => this.persist());
+    ui.mountHud(N);
+    ui.setBackpackCount(save.backpack.length);
+    ui.onBackpack = () => void this.openBackpack();
   }
 
   persist() {
     clearTimeout(this.saveTimer);
-    this.saveTimer = setTimeout(() => void writeSave(this.save), 800);
+    this.saveTimer = setTimeout(() => void writeSave(this.save), 500);
   }
 
-  starCount() {
-    return STAR_IDS.filter((id) => this.save.items.includes(id)).length;
+  attachTrail(t: TrailScene) {
+    this.trail = t;
+    this.lastSeg = 0;
+    void this.runQuest();
   }
 
-  attachWorld(w: WorldScene) {
-    this.world = w;
-    this.tracker.setZone("hub");
-    if (!this.save.introDone) void this.intro();
+  private answered() {
+    return STOPS.filter((s) => this.save.answers[s.id]).length;
   }
 
-  // ---------- intro: makes the "why am I picking pictures?" reason part of the story ----------
-  private async intro() {
-    await this.ui.talk(PAGE, [
-      "Hoo-hoo! Hello there! I'm Page, the library owl.",
-      "Oh no… all the books in the Great Library flew away into the Story Lands!",
-      "This is my Story Compass. Every place you explore and every choice you make helps it learn what stories YOU love.",
-    ]);
-    const who = await this.ui.talk(PAGE, ["First, who will you be?"], CHARACTERS.map((c) => ({ id: c, label: optionLabel(c), art: c })));
-    const character = who.choice as CharacterId;
-    this.save.character = character;
-    this.world?.setCharacter(character);
-    this.tracker.log("character_pick", { character_id: character });
-
-    const size = await this.ui.talk(PAGE, ["Which grade are you in? Then I can find books that are just your size."],
-      GRADE_OPTIONS.map((g, i) => ({ id: String(i), label: GRADE_LABELS[i], art: g })));
-    this.save.grade = Number(size.choice) as 0 | 1 | 2;
-
-    await this.ui.talk(PAGE, [
-      "Let's find a Story Star in every land! There are five.",
-      "Tap where you want to walk. Tap a friend to talk to them!",
-    ]);
-    this.tracker.log("quest_accept", { quest_id: "story_stars" });
-    this.save.introDone = true;
-    this.persist();
+  private progress() {
+    const done = this.answered();
+    this.ui.setProgress(done, done < N ? `Treasure meter · stop ${done + 1} of ${N}` : "Treasure time!");
+    return done;
   }
 
-  // ---------- world callbacks ----------
-  onStep(tile: Pt, zone: string) {
-    this.save.pos = tile;
-    this.tracker.input();
-    this.tracker.setZone(zone);
-    const z = zoneById.get(zone);
-    if (z && !this.save.welcomed.includes(zone)) {
-      this.save.welcomed.push(zone);
-      this.ui.toast(z.name, z.color);
-      void this.ui.talk(PAGE, [z.welcome]);
+  // ---------- the quest ----------
+  private async runQuest() {
+    const s = this.save;
+    const returning = Boolean(s.character && s.grade !== undefined);
+    // A new quest keeps who you are and your grade; the story questions are asked fresh.
+    s.answers = returning ? { hero: s.character!, grade: `grade${s.grade}` } : {};
+    if (returning) this.trail!.setCharacter(s.character!);
+    this.progress();
+
+    if (returning) {
+      const unrated = s.backpack.filter((id) => !s.ratings[id]);
+      if (unrated.length) {
+        await this.ui.talk(PAGE, ["Welcome back! Did you read any of your treasure books? Tell me in your backpack, and earn a hat!"]);
+        await this.openBackpack();
+      } else {
+        await this.ui.talk(PAGE, ["Welcome back! Let's find even more books!"]);
+      }
     }
-    const item = this.world?.itemAt(tile);
-    if (item) void this.pickUp(item.id, item.line);
-    this.persist();
-  }
 
-  private async pickUp(id: string, line: string) {
-    this.save.items.push(id);
-    this.world?.removeItem(id);
-    const isStar = STAR_IDS.includes(id);
-    if (isStar) {
+    for (const [i, stop] of STOPS.entries()) {
+      if (s.answers[stop.id]) continue;
+      await this.trail!.walkTo(this.trail!.layout.stopX[i]);
+      const res = await this.ui.talk(
+        stop.speaker,
+        [stop.line],
+        stop.options.map((o) => ({ id: o.id, label: o.label, sub: o.sub, art: o.id })),
+      );
+      const choice = res.choice!;
+      s.answers[stop.id] = choice;
+      if (stop.kind === "character") {
+        s.character = choice;
+        this.trail!.setCharacter(choice);
+        this.tracker.log("character_pick", { character_id: choice });
+      } else if (stop.kind === "grade") {
+        s.grade = Number(choice.replace("grade", "")) as 0 | 1 | 2;
+      }
+      this.tracker.log("dialogue_choice", { prompt_id: stop.id, option_id: choice, options_shown: stop.options.map((o) => o.id) }, stop.theme.name);
+      this.progress();
+      this.ui.celebrate();
       sfx.star();
-      this.ui.setStars(this.starCount(), STAR_IDS.length);
-    } else sfx.pick();
-    const before = this.lastTop;
-    this.tracker.log("item_pickup", { item_id: id });
-    const lines = [line];
-    if (isStar) {
-      const n = this.starCount();
-      lines.push(n === STAR_IDS.length ? "That's all five! Let's go back to the Great Library!" : `${n} of ${STAR_IDS.length} Story Stars!`);
+      this.persist();
     }
-    await this.ui.talk(PAGE, lines);
-    await this.reactToCompass(before);
+
+    this.tracker.log("quest_complete", { quest_id: "treasure_trail" });
+    await this.trail!.walkTo(this.trail!.chestTileX);
+    this.waitingForChest = true;
+    void say("You filled the treasure meter! Tap the chest!");
+    await this.ui.prompt("✨ Tap the chest! ✨");
+    this.waitingForChest = false;
+    this.openTreasure();
   }
 
-  async talkTo(npc: Npc) {
-    if (this.ui.busy) return;
-    const who = { name: npc.name, sprite: npc.sprite };
-    if (this.save.talked[npc.id]) {
-      await this.ui.talk(who, [npc.again]);
-      return;
-    }
-    const before = this.lastTop;
-    this.tracker.log("npc_talk", { npc_id: npc.id });
-    const res = await this.ui.talk(who, [npc.greet, npc.prompt], npc.options.map((o) => ({ id: o, label: optionLabel(o), art: o })));
-    if (res.listened) this.tracker.log("npc_listen_complete", { npc_id: npc.id });
-    this.tracker.log("dialogue_choice", { npc_id: npc.id, prompt_id: `${npc.id}_q1`, option_id: res.choice!, options_shown: npc.options });
-    this.save.talked[npc.id] = res.choice!;
-    this.world?.clearBang(npc.id);
+  /** Banner when the hero walks into a new place. */
+  onWalkProgress(tileX: number) {
+    const seg = Math.floor(tileX / SEG_W);
+    if (seg === this.lastSeg) return;
+    this.lastSeg = seg;
+    const th = this.trail?.layout.segThemes[seg];
+    if (th) this.ui.toast(th.name, th.color);
+  }
+
+  onChestTap() {
+    if (this.waitingForChest) this.ui.clearPrompt();
+  }
+
+  // ---------- treasure chest ----------
+  private openTreasure() {
+    const s = this.save;
+    this.trail!.openChest();
+    sfx.star();
+    this.loot = treasure(s);
+    this.swappedOut = [];
+    this.tracker.log("chest_open", { book_ids: this.loot.map((l) => l.book.id), slot_types: this.loot.map((l) => l.slot) });
+    s.chests.push({ bookIds: this.loot.map((l) => l.book.id), genres: this.loot.map((l) => l.book.genre) });
+    s.quests += 1;
     this.persist();
-    await this.ui.talk(who, [npc.thanks]);
-    await this.reactToCompass(before);
+    const golden = this.loot[0]?.book;
+    if (golden) void say(`Your Golden Book is ${golden.title}! ${golden.reason}.`);
+    this.ui.showLoot(this.loot, storyTypes(s), {
+      isSaved: (id) => s.backpack.includes(id),
+      onInspect: (slot) => {
+        const b = this.item(slot)?.book;
+        if (!b) return;
+        void say(`${b.title}, by ${b.author}. ${b.reason}.`);
+        this.tracker.log("book_inspect", { book_id: b.id, slot });
+      },
+      onSave: (slot) => {
+        const b = this.item(slot)?.book;
+        if (!b || s.backpack.includes(b.id)) return;
+        s.backpack.push(b.id);
+        sfx.pick();
+        this.ui.setBackpackCount(s.backpack.length);
+        this.tracker.log("book_save", { book_id: b.id, slot });
+      },
+      onSwap: (slot) => this.swap(slot),
+      onPlayAgain: () => {
+        this.trail!.scene.restart({ game: this });
+      },
+      onBackpack: () => void this.openBackpack(),
+    });
   }
 
-  async libraryDoor() {
-    if (this.ui.busy) return;
-    const n = this.starCount();
-    if (n < STAR_IDS.length) {
-      await this.ui.talk(PAGE, [`The library door is locked. We need all ${STAR_IDS.length} Story Stars! We have ${n}.`]);
-      return;
+  private item(slot: LootSlot) {
+    return this.loot.find((l) => l.slot === slot);
+  }
+
+  private swap(slot: LootSlot): LootItem | undefined {
+    const old = this.item(slot);
+    if (!old) return undefined;
+    this.swappedOut.push(old.book.id);
+    const exclude = [...this.loot.map((l) => l.book.id), ...this.swappedOut];
+    const fresh = treasure(this.save, exclude);
+    const next = fresh.find((l) => l.slot === slot) ?? fresh[0];
+    if (!next) return undefined;
+    const replacement: LootItem = { slot, book: next.book };
+    this.loot = this.loot.map((l) => (l.slot === slot ? replacement : l));
+    const chest = this.save.chests[this.save.chests.length - 1];
+    chest.bookIds.push(replacement.book.id);
+    this.tracker.log("book_reroll", { book_id: old.book.id, new_book_id: replacement.book.id, slot });
+    this.persist();
+    sfx.pick();
+    void say(`How about ${replacement.book.title}?`);
+    return replacement;
+  }
+
+  // ---------- backpack: ratings → hats, books I love ----------
+  private toShelf(id: string): ShelfBook | undefined {
+    const b = bookById(id);
+    return b && { id: b.id, title: b.title, author: b.author, genre: b.genre, coverUrl: coverUrl(b) };
+  }
+
+  openBackpack(): Promise<void> {
+    const s = this.save;
+    return new Promise((resolve) => {
+      this.ui.showBackpack({
+        saved: [...s.backpack].reverse().map((id) => this.toShelf(id)).filter((b): b is ShelfBook => Boolean(b)),
+        ratings: s.ratings,
+        hats: s.hats,
+        hat: s.hat,
+        shelf: shelfBooks(s).map((b) => this.toShelf(b.id)!),
+        favorites: s.favorites,
+        onRate: (id, v) => this.rate(id, v),
+        onHat: (id) => {
+          s.hat = id;
+          this.trail?.setHat(id);
+          this.persist();
+        },
+        onFavorite: (id) => {
+          const i = s.favorites.indexOf(id);
+          if (i >= 0) s.favorites.splice(i, 1);
+          else {
+            s.favorites.push(id);
+            this.tracker.log("favorite_book_pick", { book_id: id });
+          }
+          this.persist();
+        },
+        onClose: () => resolve(),
+      });
+    });
+  }
+
+  /** Any rating (👍, 👎, or didn't read) earns the same reward, so kids answer honestly. */
+  private rate(id: string, v: RatingValue): string | undefined {
+    const s = this.save;
+    const first = !s.ratings[id];
+    s.ratings[id] = v;
+    this.tracker.log("book_rating", { book_id: id, value: v });
+    sfx.pick();
+    let earned: string | undefined;
+    if (first) {
+      const next = HAT_ORDER.find((h) => !s.hats.includes(h));
+      if (next) {
+        s.hats.push(next);
+        s.hat = next;
+        this.trail?.setHat(next);
+        earned = next;
+        void say("You earned a new hat! Thanks for telling me!");
+      } else void say("Thanks for telling me!");
     }
-    // Sprint 3 replaces this with the treasure chest + book loot.
-    await this.ui.talk(PAGE, ["The Story Stars are glowing! The Great Library's treasure chest is almost ready…", "Come back soon to open it together!"]);
-  }
-
-  // ---------- Story Compass ----------
-  private onProfile(p: SignalProfile, _e: GameEvent) {
-    const top = p.topGenres[0];
-    const changed = top !== this.lastTop;
-    this.ui.setCompass(top, changed);
-    this.lastTop = top;
-  }
-
-  /** After a meaningful choice, Page says out loud what the compass learned. */
-  private async reactToCompass(before: Genre | undefined) {
-    const now = this.lastTop;
-    if (!now || now === before) return;
-    await this.ui.talk(PAGE, [`Ooh! My Story Compass is glowing. I think you like ${GENRE_INFO[now].name.toLowerCase()} stories!`]);
-  }
-
-  private async explainCompass() {
-    if (this.ui.busy) return;
-    const top = this.tracker.profile.topGenres.slice(0, 3).map((g) => GENRE_INFO[g].name.toLowerCase());
-    const lines = top.length
-      ? [`My Story Compass points to ${top[0]} stories!`, ...(top.length > 1 ? [`It also likes ${top.slice(1).join(" and ")}.`] : []), "Keep exploring, and it will learn even more!"]
-      : ["My Story Compass is still learning! Explore and make choices, and it will point to the stories you love."];
-    await this.ui.talk(PAGE, lines);
+    this.persist();
+    return earned;
   }
 }
-

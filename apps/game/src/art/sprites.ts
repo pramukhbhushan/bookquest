@@ -190,3 +190,61 @@ export function artCanvas(key: string): HTMLCanvasElement {
   if (fn) fn(mk(c.getContext("2d")!));
   return c;
 }
+
+/** Treasure chest (closed / open), 16×12 like the prototype's chest. */
+export const CHEST_SPRITES: Record<"closed" | "open", Sprite> = {
+  closed: {
+    p: { K, B: "#8a5a2c", b: "#a0683a", Y: "#ffd23f" },
+    g: [
+      "................",
+      "KKKKKKKKKKKKKKKK",
+      "KbbbbbbbbbbbbbbK",
+      "KbbbbbbbbbbbbbbK",
+      "KbbbbbbbbbbbbbbK",
+      "KKKKKKKKKKKKKKKK",
+      "KBBBBBBYYBBBBBBK",
+      "KBBBBBBYYBBBBBBK",
+      "KBBBBBBYYBBBBBBK",
+      "KBBBBBBBBBBBBBBK",
+      "KBBBBBBBBBBBBBBK",
+      "KKKKKKKKKKKKKKKK",
+    ],
+  },
+  open: {
+    p: { K, B: "#8a5a2c", b: "#a0683a", Y: "#ffd23f", R: "#e8456b", C: "#2a8fd6", G: "#2f9e6a", W: "#fff6c0" },
+    g: [
+      "KbbbbbbbbbbbbbbK",
+      "KbbbbbbbbbbbbbbK",
+      "KKKKKKKKKKKKKKKK",
+      "KWRRWCCCWWGGGWWK",
+      "KRRRYCCCYGGGRRWK",
+      "KKKKKKKKKKKKKKKK",
+      "KBBBBBBYYBBBBBBK",
+      "KBBBBBBYYBBBBBBK",
+      "KBBBBBBYYBBBBBBK",
+      "KBBBBBBBBBBBBBBK",
+      "KBBBBBBBBBBBBBBK",
+      "KKKKKKKKKKKKKKKK",
+    ],
+  },
+};
+
+/** Hats earned by rating books (same reward for 👍, 👎 or "didn't read"). 12 wide, drawn over the hero's head. */
+export const HAT_SPRITES: Record<string, Sprite & { name: string }> = {
+  crown: {
+    name: "Golden Crown",
+    p: { Y: "#ffd23f", y: "#c09a10", R: "#e8302a", C: "#2a8fd6", K },
+    g: ["..Y..Y..Y...", "..YY.YY.YY..", "..YRYYCYYR..", "..yyyyyyyy.."],
+  },
+  wizard: {
+    name: "Wizard Hat",
+    p: { P: "#7a4cf0", p: "#4a2ab0", Y: "#ffd23f", K },
+    g: [".....PP.....", "....PPY.....", "...PPPPP....", "..PPPYPPP...", ".ppppppppp.."],
+  },
+  space: {
+    name: "Space Helmet",
+    p: { W: "#e8f6ff", C: "#7ae0ff", K, R: "#e8302a" },
+    g: [".....R......", "...WWWWW....", "..WCCCCCW...", "..WC...CW..."],
+  },
+};
+export const HAT_ORDER = ["crown", "wizard", "space"] as const;

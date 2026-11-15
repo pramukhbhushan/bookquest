@@ -1,48 +1,82 @@
-// DOM overlay: HUD, Story Compass, dialogue with picture choices, title screen.
+// DOM overlay: treasure meter HUD, dialogue with picture choices, chest loot, backpack, title.
 // HTML (not canvas) so tap targets are big, text is readable by screen readers, and styles match the prototype.
-import { GENRE_INFO, GENRES, type Genre } from "@bookquest/recs";
-import { artCanvas, HEROES, ITEM_SPRITES, NPC_SPRITES, spriteCanvas, type Sprite } from "../art/sprites.ts";
+import { GENRE_INFO, type Genre, type LootItem, type LootSlot } from "@bookquest/recs";
+import { artCanvas, CHEST_SPRITES, HAT_SPRITES, HEROES, NPC_SPRITES, spriteCanvas, type Sprite } from "../art/sprites.ts";
 import { isMuted, say, setMuted, sfx, stopSpeaking, unlockAudio } from "../systems/audio.ts";
 
 export interface Speaker {
   name: string;
-  /** Key in NPC_SPRITES or HEROES. */
   sprite: string;
 }
-
 export interface Choice {
   id: string;
   label: string;
-  /** Prototype art key (64×40 scene). */
+  sub?: string;
   art: string;
 }
-
 export interface TalkResult {
   choice?: string;
-  /** True if no line was skipped before its voice finished (→ npc_listen_complete). */
-  listened: boolean;
 }
 
-const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, html?: string) => {
+export const SLOT_INFO: Record<LootSlot, { badge: string; name: string }> = {
+  golden: { badge: "🏆", name: "Golden Book" },
+  friend: { badge: "🤝", name: "Friend's Pick" },
+  mystery: { badge: "🥚", name: "Mystery Egg" },
+};
+
+export interface ShelfBook {
+  id: string;
+  title: string;
+  author: string;
+  genre: Genre;
+  coverUrl: string | null;
+}
+
+const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
-  if (html !== undefined) e.innerHTML = html;
+  if (text !== undefined) e.textContent = text;
   return e;
+};
+const btn = (cls: string, text: string, label?: string) => {
+  const b = el("button", cls, text);
+  b.type = "button";
+  if (label) b.setAttribute("aria-label", label);
+  return b;
 };
 
 function spriteFor(key: string): Sprite | undefined {
   return NPC_SPRITES[key] ?? (HEROES as Record<string, Sprite>)[key];
 }
 
+/** A book cover: the real image if it loads, otherwise a pixel-art cover in the genre's color. */
+export function coverEl(b: ShelfBook): HTMLElement {
+  const c = el("div", "cover");
+  c.style.setProperty("--c", GENRE_INFO[b.genre].color);
+  c.appendChild(el("span", "", b.title));
+  if (b.coverUrl) {
+    const img = el("img");
+    img.alt = "";
+    img.loading = "lazy";
+    img.src = b.coverUrl;
+    img.onerror = () => img.remove();
+    c.appendChild(img);
+  }
+  return c;
+}
+
 export class UI {
   root: HTMLElement;
   busy = false;
-  private starsText!: HTMLElement;
-  private compassBtn!: HTMLButtonElement;
-  private needle!: HTMLElement;
-  private compassLabel!: HTMLElement;
+  private segs: HTMLElement[] = [];
+  private progLabel!: HTMLElement;
+  private pts!: HTMLElement;
+  private meter!: HTMLElement;
+  private chestIcon!: HTMLElement;
+  private bagCount!: HTMLElement;
+  private hud!: HTMLElement;
   private announce: HTMLElement;
-  onCompassTap?: () => void;
+  onBackpack?: () => void;
 
   constructor(root: HTMLElement) {
     this.root = root;
@@ -51,35 +85,40 @@ export class UI {
     root.appendChild(this.announce);
   }
 
-  // ---------- HUD ----------
-  mountHud(totalStars: number) {
-    const hud = el("div", "hud");
-    const stars = el("div", "pill stars-pill");
-    stars.setAttribute("aria-label", "Story Stars");
-    const starCanvas = spriteCanvas(ITEM_SPRITES.star, 3);
-    starCanvas.className = "px";
-    this.starsText = el("span", "", `0/${totalStars}`);
-    stars.append(starCanvas, this.starsText);
+  hudHeight() {
+    return this.hud ? this.hud.getBoundingClientRect().bottom + 6 : 90;
+  }
 
-    this.compassBtn = el("button", "compass") as HTMLButtonElement;
-    this.compassBtn.type = "button";
-    this.compassBtn.setAttribute("aria-label", "Story Compass");
-    const dial = el("div", "dial");
-    GENRES.forEach((g, i) => {
-      const a = (i / GENRES.length) * Math.PI * 2;
-      const dot = el("i");
-      dot.style.background = GENRE_INFO[g].color;
-      dot.style.transform = `translate(${Math.sin(a) * 20}px, ${-Math.cos(a) * 20}px)`;
-      dial.appendChild(dot);
+  // ---------- HUD: the treasure meter ----------
+  mountHud(total: number) {
+    this.hud = el("div", "hud");
+    this.meter = el("div", "meter");
+    this.meter.setAttribute("role", "progressbar");
+    this.meter.setAttribute("aria-valuemin", "0");
+    this.meter.setAttribute("aria-valuemax", String(total));
+    this.progLabel = el("div", "meter-label", "Treasure meter");
+    const bar = el("div", "segs");
+    this.segs = Array.from({ length: total }, () => bar.appendChild(el("i", "seg")));
+    const chest = spriteCanvas(CHEST_SPRITES.closed, 1);
+    chest.className = "px";
+    this.chestIcon = el("div", "meter-chest");
+    this.chestIcon.appendChild(chest);
+    const row = el("div", "meter-row");
+    row.append(bar, this.chestIcon);
+    this.meter.append(this.progLabel, row);
+
+    const pts = el("div", "pill pts");
+    this.pts = el("span", "", "0");
+    pts.append(el("b", "coin", "●"), this.pts, el("small", "", "pts"));
+
+    const bag = btn("icon-btn bag", "🎒", "My backpack");
+    this.bagCount = el("span", "badge", "");
+    bag.appendChild(this.bagCount);
+    bag.addEventListener("click", () => {
+      sfx.tap();
+      this.onBackpack?.();
     });
-    this.needle = el("div", "needle spin");
-    dial.appendChild(this.needle);
-    this.compassLabel = el("small", "", "Story Compass");
-    this.compassBtn.append(dial, this.compassLabel);
-    this.compassBtn.addEventListener("click", () => this.onCompassTap?.());
-
-    const sound = el("button", "icon-btn") as HTMLButtonElement;
-    sound.type = "button";
+    const sound = btn("icon-btn", "", "");
     const syncSound = () => {
       sound.textContent = isMuted() ? "🔇" : "🔊";
       sound.setAttribute("aria-label", isMuted() ? "Sound off" : "Sound on");
@@ -90,44 +129,67 @@ export class UI {
       syncSound();
       sfx.tap();
     });
-
-    hud.append(stars, el("div", "spacer"), this.compassBtn, sound);
-    this.root.appendChild(hud);
+    const tools = el("div", "tools");
+    tools.append(pts, bag, sound);
+    this.hud.append(this.meter, tools);
+    this.root.appendChild(this.hud);
   }
 
-  setStars(n: number, total: number) {
-    this.starsText.textContent = `${n}/${total}`;
+  setProgress(done: number, label: string) {
+    this.segs.forEach((s, i) => {
+      s.classList.toggle("on", i < done);
+      s.classList.toggle("now", i === done);
+    });
+    this.progLabel.textContent = label;
+    this.meter.setAttribute("aria-valuenow", String(done));
+    this.pts.textContent = String(done * 10);
   }
 
-  /** Point the compass at the strongest genre (or spin if we don't know yet). */
-  setCompass(top: Genre | undefined, glow = false) {
-    if (!top) {
-      this.needle.classList.add("spin");
-      this.compassLabel.textContent = "Story Compass";
-      return;
-    }
-    this.needle.classList.remove("spin");
-    const deg = (GENRES.indexOf(top) / GENRES.length) * 360;
-    this.needle.style.transform = `rotate(${deg}deg)`;
-    this.needle.style.background = GENRE_INFO[top].color;
-    this.compassLabel.textContent = GENRE_INFO[top].name;
-    if (glow) {
-      this.compassBtn.classList.remove("glow");
-      void this.compassBtn.offsetWidth;
-      this.compassBtn.classList.add("glow");
-    }
+  /** "+10" pops out of the meter, the chest wiggles. */
+  celebrate(text = "+10") {
+    const seg = this.segs.find((s) => s.classList.contains("now")) ?? this.segs[this.segs.length - 1];
+    const r = (seg ?? this.meter).getBoundingClientRect();
+    const p = el("div", "pop", text);
+    p.style.left = `${r.left + r.width / 2}px`;
+    p.style.top = `${r.bottom + 4}px`;
+    this.root.appendChild(p);
+    setTimeout(() => p.remove(), 950);
+    this.chestIcon.classList.remove("wiggle");
+    void this.chestIcon.offsetWidth;
+    this.chestIcon.classList.add("wiggle");
+  }
+
+  setBackpackCount(n: number) {
+    this.bagCount.textContent = n ? String(n) : "";
   }
 
   toast(text: string, color: string) {
-    const t = el("div", "toast", "");
-    t.textContent = text;
+    const t = el("div", "toast", text);
     t.style.setProperty("--c", color);
+    t.style.top = `${this.hudHeight() + 8}px`;
     this.root.appendChild(t);
-    setTimeout(() => t.remove(), 2700);
+    setTimeout(() => t.remove(), 2200);
   }
 
+  /** Big pulsing prompt, e.g. "Tap the chest!". Resolves on tap (or call the returned cancel). */
+  prompt(text: string): Promise<void> {
+    return new Promise((resolve) => {
+      const b = btn("big-btn prompt", text);
+      b.addEventListener("click", () => {
+        b.remove();
+        resolve();
+      });
+      this.root.appendChild(b);
+      this.clearPrompt = () => {
+        b.remove();
+        resolve();
+      };
+    });
+  }
+  clearPrompt = () => {};
+
   // ---------- Title ----------
-  title(hasSave: boolean): Promise<"new" | "continue"> {
+  title(returning: boolean): Promise<"play" | "new"> {
     return new Promise((resolve) => {
       const wrap = el("div", "title");
       const box = el("div", "box");
@@ -137,36 +199,30 @@ export class UI {
         c.className = "px";
         heroes.appendChild(c);
       }
-      box.append(el("h1", "", "Book Quest"), heroes, el("p", "", "Explore the Story Lands and find books you'll love!"));
-      const go = (choice: "new" | "continue") => {
+      box.append(el("h1", "", "Book Quest"), heroes, el("p", "", "Pick pictures, fill the treasure meter, and find books you'll love!"));
+      const go = (c: "play" | "new") => {
         unlockAudio();
         sfx.pick();
         wrap.remove();
-        resolve(choice);
+        resolve(c);
       };
-      if (hasSave) {
-        const cont = el("button", "big-btn", "Continue") as HTMLButtonElement;
-        cont.addEventListener("click", () => go("continue"));
-        const fresh = el("button", "big-btn alt", "New adventure") as HTMLButtonElement;
+      const play = btn("big-btn", returning ? "Play again" : "Play");
+      play.addEventListener("click", () => go("play"));
+      box.append(play);
+      if (returning) {
+        const fresh = btn("big-btn alt", "New player");
         fresh.addEventListener("click", () => go("new"));
-        box.append(cont, fresh);
-      } else {
-        const play = el("button", "big-btn", "Play") as HTMLButtonElement;
-        play.addEventListener("click", () => go("new"));
-        box.append(play);
+        box.append(fresh);
       }
       wrap.appendChild(box);
       this.root.appendChild(wrap);
-      (box.querySelector("button") as HTMLButtonElement).focus();
+      play.focus();
     });
   }
 
   // ---------- Dialogue ----------
-  /**
-   * Show lines one at a time (spoken aloud), then optional picture choices.
-   * Resolves with the chosen id. Tap targets are ≥ 56px.
-   */
-  talk(who: Speaker, lines: string[], choices?: Choice[], lineIds?: string[]): Promise<TalkResult> {
+  /** One spoken line (or a few), then optional picture choices. Tap targets are ≥ 56px. */
+  talk(who: Speaker, lines: string[], choices?: Choice[]): Promise<TalkResult> {
     this.busy = true;
     return new Promise((resolve) => {
       const box = el("div", "dialog");
@@ -181,78 +237,244 @@ export class UI {
         portrait.appendChild(c);
       }
       const textCol = el("div");
-      const name = el("div", "name");
-      name.textContent = who.name;
       const line = el("p", "line");
-      textCol.append(name, line);
-      const replay = el("button", "icon-btn", "🔊") as HTMLButtonElement;
-      replay.type = "button";
-      replay.setAttribute("aria-label", "Hear it again");
+      textCol.append(el("div", "name", who.name), line);
+      const replay = btn("icon-btn", "🔊", "Hear it again");
       head.append(portrait, textCol, replay);
       const row = el("div", "row");
-      const next = el("button", "next", "▶") as HTMLButtonElement;
-      next.type = "button";
-      next.setAttribute("aria-label", "Next");
+      const next = btn("next", "▶", "Next");
       row.appendChild(next);
       box.append(head, row);
       this.root.appendChild(box);
 
       let i = 0;
-      let listened = true;
-      let speaking = false;
-      const finish = (result: TalkResult) => {
+      const finish = (r: TalkResult) => {
         stopSpeaking();
         box.remove();
         this.busy = false;
-        resolve(result);
+        resolve(r);
       };
-
       const showChoices = () => {
         row.remove();
-        const grid = el("div", `grid ${choices!.length === 3 ? "c3" : "c4"}`);
+        const n = choices!.length;
+        const grid = el("div", `grid ${n === 3 || n === 6 ? "c3" : "c4"}`);
         for (const ch of choices!) {
-          const card = el("button", "card") as HTMLButtonElement;
-          card.type = "button";
-          card.setAttribute("aria-label", ch.label);
-          const art = artCanvas(ch.art);
-          card.append(art, Object.assign(el("span", "lbl"), { textContent: ch.label }));
+          const card = btn("card", "", ch.label);
+          card.append(artCanvas(ch.art), el("span", "lbl", ch.label));
+          if (ch.sub) card.appendChild(el("span", "sub", ch.sub));
           card.addEventListener("click", () => {
             if (grid.classList.contains("locked")) return;
             grid.classList.add("locked");
             card.classList.add("picked");
             sfx.pick();
-            this.announce.textContent = ch.label;
-            setTimeout(() => finish({ choice: ch.id, listened }), 450);
+            this.announce.textContent = `${ch.label}. Plus 10 points!`;
+            setTimeout(() => finish({ choice: ch.id }), 420);
           });
           grid.appendChild(card);
         }
         box.appendChild(grid);
-        (grid.querySelector("button") as HTMLButtonElement).focus({ preventScroll: true });
       };
-
       const show = () => {
         line.textContent = lines[i];
         this.announce.textContent = `${who.name}: ${lines[i]}`;
-        speaking = true;
-        void say(lines[i], lineIds?.[i]).then(() => {
-          speaking = false;
-        });
-        const last = i === lines.length - 1;
-        if (last && choices?.length) showChoices();
+        void say(lines[i]);
+        if (i === lines.length - 1 && choices?.length) showChoices();
         else next.focus({ preventScroll: true });
       };
-
       next.addEventListener("click", () => {
         sfx.tap();
-        if (speaking && !isMuted()) listened = false;
         i++;
-        if (i >= lines.length) finish({ listened });
+        if (i >= lines.length) finish({});
         else show();
       });
-      replay.addEventListener("click", () => {
-        void say(lines[i], lineIds?.[i]);
-      });
+      replay.addEventListener("click", () => void say(lines[i]));
       show();
     });
+  }
+
+  // ---------- Treasure chest loot ----------
+  showLoot(
+    items: LootItem[],
+    types: Genre[],
+    h: {
+      onInspect: (slot: LootSlot) => void;
+      onSave: (slot: LootSlot) => void;
+      onSwap: (slot: LootSlot) => LootItem | undefined;
+      onPlayAgain: () => void;
+      onBackpack: () => void;
+      isSaved: (bookId: string) => boolean;
+    },
+  ) {
+    this.busy = true;
+    const panel = el("div", "panel loot");
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-label", "Your treasure books");
+    const head = el("div", "loot-head");
+    const chest = spriteCanvas(CHEST_SPRITES.open, 5);
+    chest.className = "px";
+    head.append(chest, el("h2", "", "You opened the treasure chest!"));
+    const chips = el("div", "chips");
+    for (const g of types) {
+      const c = el("span", "chip", GENRE_INFO[g].name);
+      c.style.setProperty("--c", GENRE_INFO[g].color);
+      chips.appendChild(c);
+    }
+    const grid = el("div", "books");
+    const swapped = new Set<LootSlot>();
+    const render = (it: LootItem) => {
+      const card = el("article", "book");
+      card.dataset.slot = it.slot;
+      const b = it.book;
+      const badge = el("div", `slot ${it.slot}`, `${SLOT_INFO[it.slot].badge} ${SLOT_INFO[it.slot].name}`);
+      const cover = btn("cover-btn", "", `Hear about ${b.title}`);
+      cover.appendChild(coverEl({ ...b }));
+      cover.addEventListener("click", () => h.onInspect(it.slot));
+      const save = btn("small-btn", h.isSaved(b.id) ? "✓ In backpack" : "🎒 Save", "Save to my backpack");
+      if (h.isSaved(b.id)) save.classList.add("done");
+      save.addEventListener("click", () => {
+        if (save.classList.contains("done")) return;
+        h.onSave(it.slot);
+        save.textContent = "✓ In backpack";
+        save.classList.add("done");
+      });
+      const swap = btn("small-btn alt", "🔄 Swap", "Swap for a different book");
+      if (swapped.has(it.slot)) swap.disabled = true;
+      swap.addEventListener("click", () => {
+        const next = h.onSwap(it.slot);
+        if (!next) return;
+        swapped.add(it.slot);
+        card.replaceWith(render(next));
+      });
+      const actions = el("div", "book-actions");
+      actions.append(save, swap);
+      card.append(badge, cover, el("h3", "", b.title), el("p", "by", `by ${b.author}`), el("p", "because", b.reason), actions);
+      return card;
+    };
+    for (const it of items) grid.appendChild(render(it));
+    const foot = el("div", "loot-foot");
+    const again = btn("big-btn", "Play again");
+    again.addEventListener("click", () => {
+      panel.remove();
+      this.busy = false;
+      h.onPlayAgain();
+    });
+    const bag = btn("big-btn alt", "🎒 My backpack");
+    bag.addEventListener("click", () => h.onBackpack());
+    foot.append(again, bag);
+    const note = el("p", "note", "Grown-ups: these books are easy to find at a school or public library.");
+    panel.append(head, el("p", "label", "Your story types"), chips, grid, foot, note);
+    this.root.appendChild(panel);
+    panel.scrollTop = 0;
+  }
+
+  // ---------- Backpack: rate books, earn hats, mark books you love ----------
+  showBackpack(m: {
+    saved: ShelfBook[];
+    ratings: Record<string, "up" | "down" | "not_read">;
+    hats: string[];
+    hat?: string;
+    shelf: ShelfBook[];
+    favorites: string[];
+    onRate: (id: string, v: "up" | "down" | "not_read") => string | undefined;
+    onHat: (id: string | undefined) => void;
+    onFavorite: (id: string) => void;
+    onClose: () => void;
+  }) {
+    const wasBusy = this.busy;
+    this.busy = true;
+    const panel = el("div", "panel backpack");
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-label", "My backpack");
+    const close = btn("icon-btn close", "✕", "Close backpack");
+    const done = () => {
+      panel.remove();
+      this.busy = wasBusy;
+      m.onClose();
+    };
+    close.addEventListener("click", done);
+    panel.append(close, el("h2", "", "🎒 My backpack"));
+
+    // Saved books + ratings
+    if (m.saved.length) {
+      panel.appendChild(el("p", "label", "Did you read it? Tell Page!"));
+      const list = el("div", "saved");
+      for (const b of m.saved) {
+        const row = el("div", "saved-row");
+        const rate = el("div", "rate");
+        const opts: ["up" | "down" | "not_read", string, string][] = [
+          ["up", "👍", "I liked it"],
+          ["down", "👎", "Not for me"],
+          ["not_read", "🤷", "Didn't read it yet"],
+        ];
+        for (const [v, icon, label] of opts) {
+          const r = btn("rate-btn", icon, label);
+          if (m.ratings[b.id] === v) r.classList.add("picked");
+          r.addEventListener("click", () => {
+            rate.querySelectorAll(".rate-btn").forEach((x) => x.classList.remove("picked"));
+            r.classList.add("picked");
+            const hat = m.onRate(b.id, v);
+            if (hat) {
+              this.celebrate("🎩!");
+              renderHats();
+            }
+          });
+          rate.appendChild(r);
+        }
+        const text = el("div", "saved-text");
+        text.append(el("b", "", b.title), el("small", "", b.author));
+        const cov = coverEl(b);
+        cov.classList.add("mini");
+        row.append(cov, text, rate);
+        list.appendChild(row);
+      }
+      panel.appendChild(list);
+    } else {
+      panel.appendChild(el("p", "note", "Open a treasure chest and save books here!"));
+    }
+
+    // Hats
+    const hatBox = el("div", "hats");
+    const renderHats = () => {
+      hatBox.replaceChildren();
+      for (const id of Object.keys(HAT_SPRITES)) {
+        const owned = m.hats.includes(id);
+        const hb = btn("hat-btn", "", owned ? HAT_SPRITES[id].name : "Locked hat: rate a book to earn it");
+        const c = spriteCanvas(HAT_SPRITES[id], 4);
+        c.className = "px";
+        hb.appendChild(c);
+        if (!owned) hb.classList.add("locked");
+        if (m.hat === id) hb.classList.add("picked");
+        hb.addEventListener("click", () => {
+          if (!owned) return;
+          m.hat = m.hat === id ? undefined : id;
+          m.onHat(m.hat);
+          renderHats();
+        });
+        hatBox.appendChild(hb);
+      }
+    };
+    renderHats();
+    panel.append(el("p", "label", "My hats (rate books to earn more!)"), hatBox);
+
+    // Books I already love
+    panel.appendChild(el("p", "label", "Tap books you've read and loved"));
+    const shelf = el("div", "shelf");
+    for (const b of m.shelf) {
+      const sb = btn("shelf-btn", "", b.title);
+      sb.appendChild(coverEl(b));
+      if (m.favorites.includes(b.id)) sb.classList.add("picked");
+      sb.addEventListener("click", () => {
+        sb.classList.toggle("picked");
+        sfx.pick();
+        m.onFavorite(b.id);
+      });
+      shelf.appendChild(sb);
+    }
+    panel.appendChild(shelf);
+    const ok = btn("big-btn", "Done");
+    ok.addEventListener("click", done);
+    panel.appendChild(ok);
+    this.root.appendChild(panel);
+    close.focus();
   }
 }

@@ -48,22 +48,25 @@ interface Profile {
   favoriteAuthors: Map<string, string>; // norm → display name
   likedBooks: RatingInput[]; // 👍 ratings, for "Because you liked <title>"
   excluded: Set<string>;
-  answerLabels: { label: string; weights: Weights }[];
+  /** Full reason sentences with the weights behind them (quiz answers + gameplay hints). */
+  reasonSources: { text: string; weights: Weights }[];
 }
 
 /** Turn answers, direct weights, favorite authors, and ratings into one profile. */
 export function buildProfile(req: RecommendRequest, catalog: CatalogBook[], w: EngineWeights): Profile {
   const weights: Weights = {};
   const add = (k: string, v: number) => (weights[k] = (weights[k] ?? 0) + v);
-  const answerLabels: Profile["answerLabels"] = [];
+  const reasonSources: Profile["reasonSources"] = [];
 
   for (const id of req.answers ?? []) {
     const eff = answerEffect(id);
     if (!eff) continue;
-    answerLabels.push(eff);
+    reasonSources.push({ text: `Because you picked “${eff.label}”`, weights: eff.weights });
     for (const [k, v] of Object.entries(eff.weights)) add(k, v);
   }
   for (const [k, v] of Object.entries(req.weights ?? {})) add(k, v);
+  // Hints only explain picks; their weights are already inside req.weights.
+  for (const h of req.hints ?? []) reasonSources.push({ text: `Because you ${h.phrase}`, weights: h.weights });
 
   const favoriteAuthors = new Map<string, string>();
   for (const a of req.favoriteAuthors ?? []) favoriteAuthors.set(normAuthor(a), a);
@@ -88,16 +91,20 @@ export function buildProfile(req: RecommendRequest, catalog: CatalogBook[], w: E
     if (r.value === "up") likedBooks.push({ ...r, title: book?.title ?? r.title, genre, tags, authors });
   }
 
-  return { weights, authorPoints, favoriteAuthors, likedBooks, excluded, answerLabels };
+  return { weights, authorPoints, favoriteAuthors, likedBooks, excluded, reasonSources };
 }
 
-interface Scored {
+export interface Scored {
   book: CatalogBook;
   index: number;
   score: number;
   /** Score without the grade term; used to detect weak pages. */
   match: number;
   reason: string;
+  /** Points from favorite authors / read-alikes (already inside score). The chest's golden slot ignores them. */
+  authorBoost: number;
+  /** Reason from answers / gameplay / 👍 books, ignoring favorite-author boosts. */
+  playReason: string;
 }
 
 function bookKeys(b: CatalogBook): string[] {
@@ -126,24 +133,27 @@ function scoreBook(book: CatalogBook, index: number, req: RecommendRequest, p: P
   for (const k of bookKeys(book)) match += p.weights[k] ?? 0;
 
   let reason = "";
+  let authorBoost = 0;
   if (favAuthor) {
-    match += w.favoriteAuthor;
+    authorBoost = w.favoriteAuthor;
     reason = `More from ${p.favoriteAuthors.get(favAuthor)}, an author you already like`;
   } else {
     const alike = (book.readAlikeAuthors ?? []).find((a) => p.favoriteAuthors.has(normAuthor(a)));
     if (alike) {
-      match += w.readAlike;
+      authorBoost = w.readAlike;
       reason = `Because you liked ${p.favoriteAuthors.get(normAuthor(alike))}`;
     }
   }
+  match += authorBoost;
 
   let authorRating = 0;
   for (const n of norms) authorRating += p.authorPoints.get(n) ?? 0;
   match += authorRating;
 
-  if (!reason) reason = pickReason(book, p, authorRating);
+  const playReason = pickReason(book, p, authorRating);
+  if (!reason) reason = playReason;
   // Earlier catalog order wins ties, so the output is deterministic.
-  return { book, index, score: match + grade - index * 1e-4, match, reason };
+  return { book, index, score: match + grade - index * 1e-4, match, reason, authorBoost, playReason };
 }
 
 /** Kid-language reason: the answer or 👍 book that overlaps this book the most. */
@@ -156,9 +166,9 @@ function pickReason(book: CatalogBook, p: Profile, authorRating: number): string
   }
   let best = 0;
   let reason = "";
-  for (const a of p.answerLabels) {
+  for (const a of p.reasonSources) {
     const ov = keys.reduce((s, k) => s + (a.weights[k] ?? 0), 0);
-    if (ov > best) [best, reason] = [ov, `Because you picked “${a.label}”`];
+    if (ov > best) [best, reason] = [ov, a.text];
   }
   for (const r of p.likedBooks) {
     if (!r.title) continue;
@@ -204,18 +214,23 @@ function storyTypes(p: Profile, ranked: Scored[]): Genre[] {
     .map(([g]) => g);
 }
 
-/** Pure function: same input → same output. No I/O. */
-export function recommend(req: RecommendRequest, catalog: CatalogBook[], opts: EngineOptions = {}): RecommendResult {
+/** Score every eligible book (grade filter, exclusions, favorite-author skip applied). Used by recommend() and the chest loot. */
+export function scoreCatalog(req: RecommendRequest, catalog: CatalogBook[], opts: EngineOptions = {}) {
   const w: EngineWeights = { ...DEFAULT_WEIGHTS, ...opts.weights };
-  const pageSize = Math.min(Math.max(1, req.pageSize ?? w.defaultPageSize), w.maxPageSize);
-  const page = Math.max(0, req.page ?? 0);
   const profile = buildProfile(req, catalog, w);
-
   const scored: Scored[] = [];
   catalog.forEach((b, i) => {
     const s = scoreBook(b, i, req, profile, w);
     if (s) scored.push(s);
   });
+  return { scored, profile, w };
+}
+
+/** Pure function: same input → same output. No I/O. */
+export function recommend(req: RecommendRequest, catalog: CatalogBook[], opts: EngineOptions = {}): RecommendResult {
+  const { scored, profile, w } = scoreCatalog(req, catalog, opts);
+  const pageSize = Math.min(Math.max(1, req.pageSize ?? w.defaultPageSize), w.maxPageSize);
+  const page = Math.max(0, req.page ?? 0);
   const ranked = varietyRank(scored, pageSize, w);
   const slice = ranked.slice(page * pageSize, page * pageSize + pageSize);
   const coverUrl = opts.coverUrl ?? (() => null);

@@ -28,9 +28,10 @@ Things I assumed or left undecided while building Sprint 1. Each has a recommend
 - [ ] **Supabase free tier pauses after ~1 week idle.** Add a daily keep-alive ping (GitHub Actions) before any pilot.
 - [ ] **Front-end ratings and favorite-author grid (S1-9 steps 5–6)** need a small UI design: where the "Read one of these?" screen lives in the quiz flow.
 
-## Game (Sprint 2)
-- [ ] **Record Page's and the NPCs' voice lines.** Right now the game uses the device's built-in voice (on-device only), which sounds robotic and is missing on some Chromebooks. *Recommendation:* record the ~40 lines as short MP3s and list them in `systems/audio.ts → RECORDED`.
-- [ ] **Phone zoom:** on phones the camera is 2× (about 12 tiles across), so characters look small. Test with real kids on a real phone. Bigger zoom shows less of the map.
-- [ ] **Should Page react out loud every time the compass changes?** It's helpful early on, but may get chatty. Watch it in playtests.
-- [ ] **Grade question wording:** the intro asks "Which grade are you in?" using the prototype's 3 grade pictures. Is that clear for K–1 kids, or should a grown-up set it?
-
+## Game
+- [ ] **Wrong-language covers:** a few Open Library covers come from translated editions (e.g. *Magic Tree House: Dinosaurs Before Dark* shows a Japanese cover). During review, pin the right cover by setting `coverId` in `data/catalog.seed.json`; enrichment never overwrites it.
+- [ ] **Record Page's and the characters' voice lines.** Right now the game uses the device's built-in voice (on-device only), which sounds robotic and is missing on some Chromebooks. *Recommendation:* record the ~15 lines as short MP3s and list them in `systems/audio.ts → RECORDED`.
+- [ ] **Grade question wording:** "What grade are you in?" uses the prototype's 3 grade pictures. Is that clear for K–1 kids, or should a grown-up set it?
+- [ ] **Hats:** there are only 3. Do we want more rewards (pets, new trail scenery) for kids who keep rating books?
+- [ ] **The open-world map from Sprint 2 was removed** in favor of the quick trail. `eventsToProfile()` (gameplay → interest weights) stays in `packages/recs` for later, but the game now recommends from the answers directly.
+- [ ] **Hosting the game:** `npm run game:build` produces static files. Put them on Cloudflare Pages, then add that URL to the API's `GAME_ORIGIN`.

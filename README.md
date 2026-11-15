@@ -19,7 +19,7 @@ docs/scoring.md               how scoring works and how to tune it
 docs/open-questions.md        assumptions and decisions for the team
 ```
 
-## The game (Sprint 2+)
+## The game
 
 ```bash
 npm install          # once (Phaser, Vite, TypeScript, fonts)
@@ -28,7 +28,10 @@ npm run typecheck    # TypeScript check for the game
 npm run game:build   # production build in apps/game/dist (static files, host anywhere)
 ```
 
-Walk around the Story Lands (tap to walk, or use the arrow keys), talk to the characters, and collect the 5 Story Stars. Page the owl's **Story Compass** learns what kinds of stories you like from where you go and what you choose. All game content (zones, characters, questions, items) is in `apps/game/src/content/world.ts`.
+**About 2 minutes from Play to books.** Your hero walks a short trail. At each stop a character asks one of the 8 picture questions, and every answer fills the **treasure meter** (+10 points). At the end, the treasure chest opens with 3 books: 🏆 Golden Book, 🤝 Friend's Pick, 🥚 Mystery Egg. Save books to your 🎒 backpack, then come back to rate them 👍/👎/🤷 and earn hats.
+
+- Questions, characters, and scenery: `apps/game/src/content/trail.ts`
+- The game runs fully in the browser with the bundled catalog (no login, nothing sent to a server). Only cover images come from our API.
 
 ## Requirements
 

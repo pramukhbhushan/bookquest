@@ -48,8 +48,15 @@ export interface RatingInput {
   authors?: string[];
 }
 
+/** A gameplay source for kid-language reasons: "Because you <phrase>". Client-side only (never accepted by the server). */
+export interface ReasonHint {
+  phrase: string; // e.g. "explored Dragon Mountain"
+  weights: Weights;
+}
+
 export interface RecommendRequest {
   grade: GradeBand;
+  hints?: ReasonHint[];
   /** Answer IDs, e.g. ["juno", "beach", "royals", "dragon", "cake", "laugh"]. */
   answers?: string[];
   /** Direct genre/tag weights, for callers that don't use quiz answers (e.g. the RPG later). */
