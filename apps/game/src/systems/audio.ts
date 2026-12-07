@@ -1,6 +1,9 @@
 // Sound effects (prototype's square-wave blips) and spoken lines.
-// Voice: a pre-recorded file if we have one (content/voice.ts), otherwise the device's built-in
-// speech voice. Only on-device voices are used (localService), so no text leaves the device.
+// Voice, in order of preference:
+//   1. a pre-recorded file if we have one (RECORDED),
+//   2. a natural ElevenLabs voice via our own /api/tts endpoint (the line of text is sent there;
+//      the secret key stays server-side), cached per line so each is fetched once,
+//   3. the device's built-in speech voice (on-device, robotic) if the endpoint is unavailable.
 let ac: AudioContext | null = null;
 let muted = false;
 try {
@@ -30,7 +33,7 @@ export function setMuted(m: boolean) {
   } catch {
     /* ignore */
   }
-  if (m) speechSynthesis?.cancel();
+  if (m) stopSpeaking();
 }
 
 export function blip(f: number, d: number) {
@@ -84,20 +87,67 @@ function pickVoice(): SpeechSynthesisVoice | null {
 
 let currentAudio: HTMLAudioElement | null = null;
 
+// ---- ElevenLabs natural voice (via our /api/tts proxy) ----
+const TTS_URL = ((import.meta.env?.VITE_TTS_URL as string | undefined) ?? "/api/tts").replace(/\/$/, "");
+// Once the endpoint is missing or the key isn't set, stop trying for the rest of the session.
+let ttsDisabled = false;
+// Cache each spoken line's audio so we fetch it only once (object URLs, keyed by text).
+const ttsCache = new Map<string, string>();
+const ttsInflight = new Map<string, Promise<string | null>>();
+
+async function fetchTtsUrl(text: string): Promise<string | null> {
+  if (ttsDisabled || typeof fetch === "undefined") return null;
+  const cached = ttsCache.get(text);
+  if (cached) return cached;
+  const pending = ttsInflight.get(text);
+  if (pending) return pending;
+  const job = (async () => {
+    try {
+      const res = await fetch(TTS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      if (!res.ok) {
+        if (res.status === 404 || res.status === 503) ttsDisabled = true; // not deployed / not configured
+        return null;
+      }
+      const url = URL.createObjectURL(await res.blob());
+      ttsCache.set(text, url);
+      return url;
+    } catch {
+      return null; // network/offline — fall back to the device voice this time
+    } finally {
+      ttsInflight.delete(text);
+    }
+  })();
+  ttsInflight.set(text, job);
+  return job;
+}
+
+function playUrl(url: string): Promise<void> {
+  return new Promise((resolve) => {
+    currentAudio = new Audio(url);
+    currentAudio.onended = () => resolve();
+    currentAudio.onerror = () => resolve();
+    currentAudio.play().catch(() => resolve());
+  });
+}
+
 /** Speak a line. Resolves when finished (or immediately if muted/unavailable). */
-export function say(text: string, lineId?: string): Promise<void> {
+export async function say(text: string, lineId?: string): Promise<void> {
   stopSpeaking();
-  if (muted) return Promise.resolve();
+  if (muted) return;
   const file = lineId ? RECORDED[lineId] : undefined;
-  if (file) {
-    return new Promise((resolve) => {
-      currentAudio = new Audio(`audio/${file}`);
-      currentAudio.onended = () => resolve();
-      currentAudio.onerror = () => resolve();
-      currentAudio.play().catch(() => resolve());
-    });
-  }
-  if (typeof speechSynthesis === "undefined") return Promise.resolve();
+  if (file) return playUrl(`audio/${file}`);
+
+  // Natural ElevenLabs voice if available; it's fetched once per line and cached.
+  const ttsUrl = await fetchTtsUrl(text);
+  if (muted) return; // user may have muted while the audio was fetching
+  if (ttsUrl) return playUrl(ttsUrl);
+
+  // Fall back to the device's built-in speech voice.
+  if (typeof speechSynthesis === "undefined") return;
   const v = pickVoice();
   if (!v) return Promise.resolve();
   return new Promise((resolve) => {
