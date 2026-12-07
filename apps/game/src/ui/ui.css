@@ -77,7 +77,10 @@ button { font: inherit; color: inherit; }
 .grid.locked .card:not(.picked) { opacity: 0.5; }
 
 /* ---------- Panels: loot + backpack ---------- */
-.panel { position: absolute; inset: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); margin: 0 auto; max-width: 900px; background: var(--paper); box-shadow: var(--pb); padding: 16px; overflow: auto; display: flex; flex-direction: column; gap: 12px; animation: rise 0.3s ease-out; }
+/* isolation keeps a panel's own z-indexed children (e.g. .cover img) inside its stacking
+   context, so a panel opened on top (library/backpack over the chest) fully covers the one
+   behind it instead of book covers bleeding through. */
+.panel { position: absolute; inset: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); margin: 0 auto; max-width: 900px; background: var(--paper); box-shadow: var(--pb); padding: 16px; overflow: auto; display: flex; flex-direction: column; gap: 12px; animation: rise 0.3s ease-out; isolation: isolate; z-index: 20; }
 .panel h2 { font-family: var(--f-pixel); font-size: clamp(24px, 5vw, 34px); margin: 0; line-height: 1.1; }
 .loot-head { display: flex; gap: 14px; align-items: center; }
 .loot-head canvas { width: 72px; height: 54px; }
