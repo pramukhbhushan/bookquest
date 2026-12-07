@@ -18,8 +18,10 @@ interface VercelResponse {
   end(): VercelResponse;
 }
 
-// A warm, friendly default voice ("Rachel"); override with ELEVENLABS_VOICE_ID.
-const DEFAULT_VOICE = "21m00Tcm4TlvDq8ikWAM";
+// Warm, bright, playful female default voice ("Jessica") — a default voice that works on
+// all plans (premade "library" voices like Rachel are blocked for free accounts via the API).
+// Override with ELEVENLABS_VOICE_ID.
+const DEFAULT_VOICE = "cgSgspJ2msm6clMCkdW9";
 // Flash is the lowest-latency model — important for a game that speaks often.
 const MODEL = process.env.ELEVENLABS_MODEL_ID || "eleven_flash_v2_5";
 const MAX_CHARS = 600;
